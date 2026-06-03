@@ -153,7 +153,7 @@ export async function getWeeklyRecap(
     )
   ]);
 
-  recordRecapView({
+  await recordRecapView({
     groupId: groupAccess.group.id,
     profileId: groupAccess.profile.id,
     weekStartDate

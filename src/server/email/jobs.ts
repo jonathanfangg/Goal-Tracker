@@ -30,6 +30,7 @@ import {
   recordEmailEvent
 } from "@/server/email/email-events";
 import { sendEmail } from "@/server/email/resend-client";
+import { recordAppEvent } from "@/server/instrumentation";
 import {
   createSupabaseServiceClient,
   type SupabaseServiceClient
@@ -180,6 +181,18 @@ async function sendBatch(
       status: result.status,
       weekStartDate
     });
+
+    await recordAppEvent(
+      {
+        emailStatus: result.status,
+        emailType,
+        eventType: result.status === "sent" ? "email_sent" : "email_failed",
+        groupId,
+        profileId: item.recipient.profileId,
+        weekStartDate
+      },
+      service
+    );
 
     if (result.status === "sent") {
       counts.sent += 1;

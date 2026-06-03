@@ -8,6 +8,7 @@ import {
   type WeeklyGoal,
   getWeeklyGoalsForWeek
 } from "@/server/weekly-goals";
+import { recordAppEvent } from "@/server/instrumentation";
 
 type DashboardActivityGoalRow = {
   metric_type: WeeklyGoal["metricType"];
@@ -144,6 +145,13 @@ export async function getGroupDashboard(): Promise<GroupDashboard> {
     getRecentGroupActivity(groupId),
     getLastActivityByMember(groupId)
   ]);
+
+  await recordAppEvent({
+    eventType: "dashboard_viewed",
+    groupId,
+    profileId: groupAccess.profile.id,
+    weekStartDate
+  });
 
   return {
     groupAccess,
