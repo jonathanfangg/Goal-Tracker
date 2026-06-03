@@ -1,5 +1,6 @@
 import { GoalForm } from "@/components/goals/goal-form";
 import { GoalStatusBadge } from "@/components/goals/goal-status-badge";
+import { formatAmount, formatPercentage } from "@/lib/format";
 import { updateWeeklyGoalAction } from "@/server/weekly-goal-actions";
 import type { WeeklyGoal } from "@/server/weekly-goals";
 
@@ -7,19 +8,6 @@ type WeeklyGoalListProps = {
   goals: WeeklyGoal[];
   weekStartDate: string;
 };
-
-const amountFormatter = new Intl.NumberFormat("en-US", {
-  maximumFractionDigits: 2,
-  minimumFractionDigits: 0
-});
-
-function formatAmount(value: number) {
-  return amountFormatter.format(value);
-}
-
-function formatPercentage(value: number) {
-  return `${Math.round(value)}%`;
-}
 
 export function WeeklyGoalList({ goals, weekStartDate }: WeeklyGoalListProps) {
   if (goals.length === 0) {

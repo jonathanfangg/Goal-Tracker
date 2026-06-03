@@ -1,22 +1,14 @@
+import { formatAmount } from "@/lib/format";
 import type { DashboardActivity } from "@/server/dashboard";
 
 type RecentActivityPreviewProps = {
   activity: DashboardActivity[];
 };
 
-const amountFormatter = new Intl.NumberFormat("en-US", {
-  maximumFractionDigits: 2,
-  minimumFractionDigits: 0
-});
-
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   dateStyle: "short",
   timeStyle: "short"
 });
-
-function formatAmount(value: number) {
-  return amountFormatter.format(value);
-}
 
 export function RecentActivityPreview({ activity }: RecentActivityPreviewProps) {
   return (

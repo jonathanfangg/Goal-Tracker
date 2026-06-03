@@ -1,27 +1,15 @@
 import { GoalStatusBadge } from "@/components/goals/goal-status-badge";
+import { formatAmount, formatPercentage } from "@/lib/format";
 import type { DashboardMember } from "@/server/dashboard";
 
 type MemberWeekCardProps = {
   member: DashboardMember;
 };
 
-const amountFormatter = new Intl.NumberFormat("en-US", {
-  maximumFractionDigits: 2,
-  minimumFractionDigits: 0
-});
-
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   timeStyle: "short"
 });
-
-function formatAmount(value: number) {
-  return amountFormatter.format(value);
-}
-
-function formatPercentage(value: number) {
-  return `${Math.round(value)}%`;
-}
 
 export function MemberWeekCard({ member }: MemberWeekCardProps) {
   return (
