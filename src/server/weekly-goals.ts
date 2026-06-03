@@ -45,6 +45,7 @@ export type WeeklyGoal = {
   id: string;
   isEditable: boolean;
   isOwnGoal: boolean;
+  loggedAmount: number;
   metricType: GoalMetricType;
   metricUnit: string | null;
   ownerName: string;
@@ -61,13 +62,28 @@ export type WeeklyGoalsResult = {
   weekStartDate: string;
 };
 
+type ActivityAmountRow = {
+  amount: number | string;
+  weekly_goal_id: string;
+};
+
 function normalizeProfileRow(profiles: ProfileRow | ProfileRow[] | null) {
   return Array.isArray(profiles) ? profiles[0] : profiles;
+}
+
+export function sumActivityAmountsByGoal(rows: ActivityAmountRow[]) {
+  return rows.reduce<Record<string, number>>((totals, row) => {
+    totals[row.weekly_goal_id] =
+      (totals[row.weekly_goal_id] ?? 0) + Number(row.amount);
+
+    return totals;
+  }, {});
 }
 
 export function toWeeklyGoal(
   row: WeeklyGoalRow,
   currentProfileId: string,
+  loggedAmount = 0,
   now = new Date()
 ): WeeklyGoal {
   const profile = normalizeProfileRow(row.profiles);
@@ -83,6 +99,7 @@ export function toWeeklyGoal(
       row.user_id === currentProfileId &&
       isGoalEditable(row.week_start_date, now),
     isOwnGoal: row.user_id === currentProfileId,
+    loggedAmount,
     metricType: row.metric_type,
     metricUnit: row.metric_unit,
     ownerName: profile?.display_name ?? "Group member",
@@ -140,11 +157,37 @@ export async function getWeeklyGoalsForWeek(
     throw error;
   }
 
+  const goalRows = data as WeeklyGoalRow[];
+  const goalIds = goalRows.map((goal) => goal.id);
+  const loggedAmountsByGoal =
+    goalIds.length > 0
+      ? await getLoggedAmountsByGoal(goalIds, groupAccess.group.id)
+      : {};
+
   return {
-    goals: (data as WeeklyGoalRow[]).map((goal) =>
-      toWeeklyGoal(goal, groupAccess.profile.id)
+    goals: goalRows.map((goal) =>
+      toWeeklyGoal(
+        goal,
+        groupAccess.profile.id,
+        loggedAmountsByGoal[goal.id] ?? 0
+      )
     ),
     groupAccess,
     weekStartDate
   };
+}
+
+async function getLoggedAmountsByGoal(goalIds: string[], groupId: string) {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("activity_logs")
+    .select("weekly_goal_id, amount")
+    .eq("group_id", groupId)
+    .in("weekly_goal_id", goalIds);
+
+  if (error) {
+    throw error;
+  }
+
+  return sumActivityAmountsByGoal(data as ActivityAmountRow[]);
 }
