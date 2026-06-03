@@ -238,6 +238,5 @@ export async function deleteWeeklyGoalAction(formData: FormData) {
   revalidatePath("/");
   revalidatePath("/goals");
   revalidatePath("/log-activity");
-  revalidatePath("/feed");
   goalsRedirect(weekStartDate, "success", "Goal deleted.");
 }

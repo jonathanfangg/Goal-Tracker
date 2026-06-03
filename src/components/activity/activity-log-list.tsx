@@ -1,3 +1,4 @@
+import { ProofPhoto } from "@/components/activity/proof-photo";
 import { FormSubmitButton } from "@/components/form-submit-button";
 import { formatAmount } from "@/lib/format";
 import { deleteActivityLogAction } from "@/server/activity-log-actions";
@@ -38,20 +39,10 @@ export function ActivityLogList({
           key={log.id}
         >
           <div className="grid gap-4 sm:grid-cols-[144px_1fr]">
-            <div className="aspect-square overflow-hidden rounded-md bg-violet-200">
-              {log.proofPhotoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  alt={`Proof for ${log.goalTitle}`}
-                  className="h-full w-full object-cover"
-                  src={log.proofPhotoUrl}
-                />
-              ) : (
-                <div className="flex h-full items-center justify-center px-3 text-center text-sm font-medium text-violet-900">
-                  Proof unavailable
-                </div>
-              )}
-            </div>
+            <ProofPhoto
+              alt={`Proof for ${log.goalTitle}`}
+              url={log.proofPhotoUrl}
+            />
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">

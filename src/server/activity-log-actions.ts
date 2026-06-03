@@ -161,7 +161,6 @@ export async function createActivityLogAction(formData: FormData) {
   revalidatePath("/");
   revalidatePath("/goals");
   revalidatePath("/log-activity");
-  revalidatePath("/feed");
   logActivityRedirect("success", "Activity logged.");
 }
 
@@ -206,6 +205,5 @@ export async function deleteActivityLogAction(formData: FormData) {
   revalidatePath("/");
   revalidatePath("/goals");
   revalidatePath("/log-activity");
-  revalidatePath("/feed");
   logActivityRedirect("success", "Activity deleted.");
 }

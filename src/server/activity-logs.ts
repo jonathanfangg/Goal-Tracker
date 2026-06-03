@@ -76,15 +76,8 @@ export type ActivityLoggingPageData = {
   submissionId: string;
 };
 
-export type ActivityFeedData = {
-  groupAccess: GroupAccess;
-  logs: ActivityLog[];
-};
-
-// The log-activity page shows a short confirmation list; the feed shows a
-// longer recent-activity window for the whole group.
+// The log-activity page shows a recent confirmation list of group activity.
 const LOG_ACTIVITY_RECENT_LIMIT = 12;
-const FEED_RECENT_LIMIT = 30;
 
 function normalizeJoinedRow<TRow>(row: TRow | TRow[] | null) {
   return Array.isArray(row) ? row[0] : row;
@@ -182,28 +175,6 @@ export async function getActivityLoggingPageData(): Promise<ActivityLoggingPageD
     groupAccess,
     logs,
     submissionId: randomUUID()
-  };
-}
-
-export async function getActivityFeedData(): Promise<ActivityFeedData> {
-  const groupAccess = await getApprovedGroupAccess();
-
-  if (groupAccess.status === "pending") {
-    return {
-      groupAccess,
-      logs: []
-    };
-  }
-
-  const logs = await getRecentActivityLogs(
-    groupAccess.group.id,
-    groupAccess.profile.id,
-    FEED_RECENT_LIMIT
-  );
-
-  return {
-    groupAccess,
-    logs
   };
 }
 
