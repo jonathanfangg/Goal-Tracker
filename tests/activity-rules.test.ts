@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildProofPhotoPath,
   getDefaultActivityTimestamp,
+  isActivityTimestampInGoalWeek,
   parseActivityLogFormData
 } from "@/lib/activity/rules";
 
@@ -39,7 +40,7 @@ describe("activity logging rules", () => {
 
     expect(result).toMatchObject({
       fields: {
-        activityTimestamp: "2026-06-03T12:30:00.000Z",
+        activityTimestamp: "2026-06-03T16:30:00.000Z",
         amount: 2.5,
         note: "Morning session",
         submissionId,
@@ -103,7 +104,34 @@ describe("activity logging rules", () => {
 
   it("formats default activity timestamps for datetime-local inputs", () => {
     expect(getDefaultActivityTimestamp(new Date("2026-06-03T12:30:45Z"))).toBe(
-      "2026-06-03T12:30"
+      "2026-06-03T08:30"
     );
+  });
+
+  it("preserves datetime-local wall time in the app timezone", () => {
+    const result = parseActivityLogFormData(
+      buildFormData({
+        activityTimestamp: "2026-06-03T09:00:30"
+      })
+    );
+
+    expect(result).toMatchObject({
+      fields: {
+        activityTimestamp: "2026-06-03T13:00:30.000Z"
+      },
+      ok: true
+    });
+  });
+
+  it("checks activity timestamps against the selected goal week", () => {
+    expect(
+      isActivityTimestampInGoalWeek("2026-06-01T04:00:00.000Z", "2026-06-01")
+    ).toBe(true);
+    expect(
+      isActivityTimestampInGoalWeek("2026-06-08T03:59:59.000Z", "2026-06-01")
+    ).toBe(true);
+    expect(
+      isActivityTimestampInGoalWeek("2026-06-08T04:00:00.000Z", "2026-06-01")
+    ).toBe(false);
   });
 });

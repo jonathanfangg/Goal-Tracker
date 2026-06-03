@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { PROOF_PHOTO_BUCKET } from "@/lib/activity/constants";
 import {
   buildProofPhotoPath,
+  isActivityTimestampInGoalWeek,
   parseActivityLogFormData
 } from "@/lib/activity/rules";
 import { getApprovedGroupAccess } from "@/server/group-access";
@@ -39,6 +40,35 @@ async function getApprovedAccessOrRedirect() {
   return groupAccess;
 }
 
+async function getOwnedGoalWeekStartDateOrRedirect({
+  groupId,
+  profileId,
+  weeklyGoalId
+}: {
+  groupId: string;
+  profileId: string;
+  weeklyGoalId: string;
+}) {
+  const supabase = await createSupabaseServerClient();
+  const { data: goal, error } = await supabase
+    .from("weekly_goals")
+    .select("id, week_start_date")
+    .eq("id", weeklyGoalId)
+    .eq("group_id", groupId)
+    .eq("user_id", profileId)
+    .maybeSingle<{ id: string; week_start_date: string }>();
+
+  if (error) {
+    logActivityRedirect("error", error.message);
+  }
+
+  if (!goal) {
+    logActivityRedirect("error", "Choose one of your weekly goals.");
+  }
+
+  return goal.week_start_date;
+}
+
 export async function createActivityLogAction(formData: FormData) {
   const parsed = parseActivityLogFormData(formData);
 
@@ -48,6 +78,24 @@ export async function createActivityLogAction(formData: FormData) {
 
   const groupAccess = await getApprovedAccessOrRedirect();
   const supabase = await createSupabaseServerClient();
+  const goalWeekStartDate = await getOwnedGoalWeekStartDateOrRedirect({
+    groupId: groupAccess.group.id,
+    profileId: groupAccess.profile.id,
+    weeklyGoalId: parsed.fields.weeklyGoalId
+  });
+
+  if (
+    !isActivityTimestampInGoalWeek(
+      parsed.fields.activityTimestamp,
+      goalWeekStartDate
+    )
+  ) {
+    logActivityRedirect(
+      "error",
+      "Activity time must fall within the selected goal's week."
+    );
+  }
+
   const proofPhotoPath = buildProofPhotoPath({
     file: parsed.fields.proofPhoto,
     groupId: groupAccess.group.id,
