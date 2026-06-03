@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { PROOF_PHOTO_BUCKET } from "@/lib/activity/constants";
+import { getDurationMinutes } from "@/lib/activity/duration";
 import { getCurrentWeekStartDate } from "@/lib/goals/rules";
 import {
   type GroupAccess,
@@ -26,6 +27,7 @@ export type ActivityLogRow = {
   activity_timestamp: string;
   amount: number | string;
   created_at: string;
+  ended_at: string;
   group_id: string;
   id: string;
   note: string | null;
@@ -39,6 +41,7 @@ export type ActivityLogRow = {
 export type ActivityLog = {
   activityTimestamp: string;
   amount: number;
+  durationMinutes: number;
   goalCategory: string;
   goalId: string;
   goalMetricType: WeeklyGoal["metricType"];
@@ -111,6 +114,7 @@ export function toActivityLog(
   return {
     activityTimestamp: row.activity_timestamp,
     amount: Number(row.amount),
+    durationMinutes: getDurationMinutes(row.activity_timestamp, row.ended_at),
     goalCategory: goal?.category ?? "Goal",
     goalId: row.weekly_goal_id,
     goalMetricType: goal?.metric_type ?? "count",
@@ -237,7 +241,7 @@ async function getRecentActivityLogs(groupId: string, currentProfileId: string) 
   const { data, error } = await supabase
     .from("activity_logs")
     .select(
-      "id, weekly_goal_id, group_id, user_id, amount, activity_timestamp, note, proof_photo_path, created_at, profiles!inner(id, display_name), weekly_goals!inner(id, title, category, metric_type, metric_unit)"
+      "id, weekly_goal_id, group_id, user_id, amount, activity_timestamp, ended_at, note, proof_photo_path, created_at, profiles!inner(id, display_name), weekly_goals!inner(id, title, category, metric_type, metric_unit)"
     )
     .eq("group_id", groupId)
     .order("activity_timestamp", { ascending: false })

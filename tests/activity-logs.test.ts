@@ -11,6 +11,7 @@ const activityLogRow: ActivityLogRow = {
   activity_timestamp: "2026-06-03T12:30:00.000Z",
   amount: "2.5",
   created_at: "2026-06-03T12:31:00.000Z",
+  ended_at: "2026-06-03T14:00:00.000Z",
   group_id: "group-id",
   id: "log-id",
   note: "Morning session",
@@ -37,6 +38,7 @@ describe("activity log mapping", () => {
     ).toEqual({
       activityTimestamp: "2026-06-03T12:30:00.000Z",
       amount: 2.5,
+      durationMinutes: 90,
       goalCategory: "Reading",
       goalId: "goal-id",
       goalMetricType: "hours",

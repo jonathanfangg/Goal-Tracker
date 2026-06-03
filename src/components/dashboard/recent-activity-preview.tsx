@@ -1,5 +1,6 @@
 import { ActivityViewer } from "@/components/activity/activity-viewer";
 import { ShowMoreList } from "@/components/ui/show-more-list";
+import { formatDuration } from "@/lib/activity/duration";
 import { formatAmount } from "@/lib/format";
 import type { DashboardActivity } from "@/server/dashboard";
 
@@ -40,6 +41,9 @@ export function RecentActivityPreview({
                 </span>
                 <span className="mt-1 block text-xs text-violet-700">
                   {dateFormatter.format(new Date(item.timestamp))}
+                  {formatDuration(item.durationMinutes)
+                    ? ` · ${formatDuration(item.durationMinutes)}`
+                    : ""}
                 </span>
               </ActivityViewer>
             ))}

@@ -12,6 +12,7 @@ function buildActivity(
   return {
     amount: 5,
     displayUnit: "pages",
+    durationMinutes: 225,
     goalCategory: "Reading",
     goalId: "goal-1",
     goalTitle: "Read every night",
@@ -43,6 +44,7 @@ describe("ActivityViewer", () => {
     expect(
       within(dialog).getByText("toward Read every night")
     ).toBeInTheDocument();
+    expect(within(dialog).getByText(/3 hrs 45 min/)).toBeInTheDocument();
     expect(
       within(dialog).getByText("Finished a chapter")
     ).toBeInTheDocument();

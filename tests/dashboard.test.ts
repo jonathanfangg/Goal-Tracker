@@ -47,6 +47,7 @@ function buildActivity(
   return {
     amount: 5,
     displayUnit: "pages",
+    durationMinutes: 0,
     goalCategory: "Reading",
     goalId: "goal-1",
     goalTitle: "Read every night",
@@ -67,6 +68,7 @@ describe("toDashboardActivity", () => {
         {
           activity_timestamp: "2026-06-03T12:30:00.000Z",
           amount: "2.5",
+          ended_at: "2026-06-03T13:15:00.000Z",
           id: "log-id",
           note: "Morning session",
           profiles: { display_name: "Alex" },
@@ -85,6 +87,7 @@ describe("toDashboardActivity", () => {
     ).toEqual({
       amount: 2.5,
       displayUnit: "hours",
+      durationMinutes: 45,
       goalCategory: "MCAT",
       goalId: "goal-7",
       goalTitle: "MCAT studying",

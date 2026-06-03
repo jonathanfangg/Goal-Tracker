@@ -1,6 +1,7 @@
 import { ProofPhoto } from "@/components/activity/proof-photo";
 import { FormSubmitButton } from "@/components/form-submit-button";
 import { ShowMoreList } from "@/components/ui/show-more-list";
+import { formatDuration } from "@/lib/activity/duration";
 import { formatAmount, formatDateTime } from "@/lib/format";
 import { deleteActivityLogAction } from "@/server/activity-log-actions";
 import type { ActivityLog } from "@/server/activity-logs";
@@ -56,6 +57,9 @@ export function ActivityLogList({
               </h3>
               <p className="mt-1 text-sm text-violet-900">
                 {formatDateTime(log.activityTimestamp)}
+                {formatDuration(log.durationMinutes)
+                  ? ` · ${formatDuration(log.durationMinutes)}`
+                  : ""}
               </p>
               {log.note ? (
                 <p className="mt-3 text-sm text-violet-900">{log.note}</p>

@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
 
 import { Lightbox } from "@/components/ui/lightbox";
+import { formatDuration } from "@/lib/activity/duration";
 import { formatAmount, formatDateTime } from "@/lib/format";
 import type { DashboardActivity } from "@/server/dashboard";
 
@@ -48,6 +49,9 @@ export function ActivityViewer({
           <p className="text-sm text-violet-900">toward {activity.goalTitle}</p>
           <p className="text-sm text-violet-800">
             {formatDateTime(activity.timestamp)}
+            {formatDuration(activity.durationMinutes)
+              ? ` · ${formatDuration(activity.durationMinutes)}`
+              : ""}
           </p>
           {activity.note ? (
             <p className="mt-2 text-sm text-violet-900">{activity.note}</p>

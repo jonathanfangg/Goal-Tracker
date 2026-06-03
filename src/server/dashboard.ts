@@ -1,3 +1,4 @@
+import { getDurationMinutes } from "@/lib/activity/duration";
 import { getGoalDisplayUnit } from "@/lib/goals/rules";
 import { getSignedProofPhotoUrls } from "@/server/activity-logs";
 import {
@@ -18,6 +19,7 @@ type DashboardActivityGoalRow = {
 type DashboardActivityRow = {
   activity_timestamp: string;
   amount: number | string;
+  ended_at: string;
   id: string;
   note: string | null;
   profiles: { display_name: string } | { display_name: string }[] | null;
@@ -30,6 +32,7 @@ type DashboardActivityRow = {
 export type DashboardActivity = {
   amount: number;
   displayUnit: string;
+  durationMinutes: number;
   goalCategory: string;
   goalId: string;
   goalTitle: string;
@@ -76,6 +79,7 @@ export function toDashboardActivity(
     displayUnit: goal
       ? getGoalDisplayUnit(goal.metric_type, goal.metric_unit)
       : "units",
+    durationMinutes: getDurationMinutes(row.activity_timestamp, row.ended_at),
     goalCategory: goal?.category ?? "Goal",
     goalId: row.weekly_goal_id,
     goalTitle: goal?.title ?? "Weekly goal",
@@ -207,7 +211,7 @@ async function getWeekActivities(
   const { data, error } = await supabase
     .from("activity_logs")
     .select(
-      "id, weekly_goal_id, user_id, amount, activity_timestamp, note, proof_photo_path, profiles!inner(display_name), weekly_goals!inner(title, category, metric_type, metric_unit)"
+      "id, weekly_goal_id, user_id, amount, activity_timestamp, ended_at, note, proof_photo_path, profiles!inner(display_name), weekly_goals!inner(title, category, metric_type, metric_unit)"
     )
     .eq("group_id", groupId)
     .in("weekly_goal_id", goalIds)
