@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const { error, success } = await searchParams;
 
   return (
-    <main className="flex min-h-screen items-center bg-violet-300 px-4 py-10 text-violet-950">
+    <main className="flex min-h-screen items-center bg-app-background px-4 py-10 text-app-text">
       <AuthForm
         action={loginAction}
         error={error}
