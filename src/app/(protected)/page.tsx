@@ -12,13 +12,13 @@ export default async function HomePage() {
   return (
     <div className="space-y-6">
       <section className="space-y-2">
-        <p className="text-sm font-medium uppercase tracking-wide text-slate-500">
+        <p className="text-sm font-medium uppercase tracking-wide text-violet-700">
           {groupAccess.group.name}
         </p>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           Group Dashboard
         </h1>
-        <p className="max-w-2xl text-slate-600">
+        <p className="max-w-2xl text-violet-900">
           A mobile-first shell for weekly goals, proof-backed activity, and
           private group progress.
         </p>
