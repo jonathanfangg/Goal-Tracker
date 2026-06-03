@@ -18,12 +18,19 @@ export default async function FeedPage() {
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           Activity Feed
         </h1>
-        <p className="max-w-2xl text-violet-900">
-          Recent proof-backed activity from across the group, newest first.
-        </p>
       </section>
 
-      <ActivityLogList logs={logs} showOwnerActions={false} />
+      <section className="space-y-3">
+        <div>
+          <p className="text-sm font-medium uppercase tracking-wide text-violet-700">
+            Newest first
+          </p>
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight">
+            Recent group activity
+          </h2>
+        </div>
+        <ActivityLogList logs={logs} showOwnerActions={false} />
+      </section>
     </div>
   );
 }
