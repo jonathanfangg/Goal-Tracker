@@ -72,6 +72,16 @@ exception
 end;
 $$;
 
+create or replace function public.is_weekly_goal_unlocked(goal_week_start_date date)
+returns boolean
+language sql
+stable
+as $$
+  select (now() at time zone 'America/New_York') <= (
+    goal_week_start_date::timestamp + interval '23 hours 59 minutes'
+  )
+$$;
+
 alter table public.profiles enable row level security;
 alter table public.groups enable row level security;
 alter table public.group_memberships enable row level security;
@@ -139,10 +149,12 @@ to authenticated
 using (
   user_id = public.current_profile_id()
   and public.is_approved_group_member(group_id)
+  and public.is_weekly_goal_unlocked(week_start_date)
 )
 with check (
   user_id = public.current_profile_id()
   and public.is_approved_group_member(group_id)
+  and public.is_weekly_goal_unlocked(week_start_date)
 );
 
 create policy "activity_logs_select_approved_group_members"
@@ -179,14 +191,11 @@ for select
 to authenticated
 using (public.is_approved_group_member(group_id));
 
-create policy "email_events_select_own_or_group_events"
+create policy "email_events_select_own_events"
 on public.email_events
 for select
 to authenticated
-using (
-  user_id = public.current_profile_id()
-  or public.is_approved_group_member(group_id)
-);
+using (user_id = public.current_profile_id());
 
 insert into storage.buckets (
   id,

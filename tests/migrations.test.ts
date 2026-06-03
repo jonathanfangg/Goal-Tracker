@@ -80,12 +80,19 @@ describe("Supabase migrations", () => {
       "weekly_goals_insert_own_goals",
       "weekly_goals_update_own_goals",
       "activity_logs_insert_own_goal_logs",
-      "activity_logs_delete_own_logs"
+      "activity_logs_delete_own_logs",
+      "email_events_select_own_events"
     ].forEach((policyName) => {
       expect(rlsMigration).toContain(`create policy "${policyName}"`);
     });
 
+    expect(rlsMigration).toContain("public.is_weekly_goal_unlocked");
+    expect(rlsMigration).toContain("America/New_York");
+    expect(rlsMigration).toContain("interval '23 hours 59 minutes'");
     expect(rlsMigration).not.toContain("activity_logs_update");
+    expect(rlsMigration).not.toContain(
+      "email_events_select_own_or_group_events"
+    );
   });
 
   it("creates a private proof photo bucket with storage policies", () => {
