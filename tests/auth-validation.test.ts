@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  parseLoginFormData,
-  parseSignUpFormData
-} from "@/lib/auth/validation";
+import { parseLoginFormData, parseSignUpFormData } from "@/lib/auth/validation";
 
 function buildFormData(values: Record<string, string>) {
   const formData = new FormData();
