@@ -27,11 +27,9 @@ const GOAL_STATUS_LABELS: Record<GoalStatus, string> = {
 export type GoalProgress = {
   cappedProgressPercentage: number;
   expectedPercentage: number;
-  loggedAmount: number;
   progressPercentage: number;
   status: GoalStatus;
   statusLabel: string;
-  targetAmount: number;
   weekElapsedFraction: number;
 };
 
@@ -135,11 +133,9 @@ export function calculateGoalProgress({
   return {
     cappedProgressPercentage,
     expectedPercentage,
-    loggedAmount,
     progressPercentage,
     status,
     statusLabel: GOAL_STATUS_LABELS[status],
-    targetAmount,
     weekElapsedFraction
   };
 }
