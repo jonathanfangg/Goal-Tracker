@@ -1,9 +1,9 @@
-import { DashboardPreview } from "@/components/dashboard-preview";
 import { GroupAccessPending } from "@/components/group-access-pending";
-import { getApprovedGroupAccess } from "@/server/group-access";
+import { WeeklyGoalsSummary } from "@/components/goals/weekly-goals-summary";
+import { getWeeklyGoalsForWeek } from "@/server/weekly-goals";
 
 export default async function HomePage() {
-  const groupAccess = await getApprovedGroupAccess();
+  const { goals, groupAccess, weekStartDate } = await getWeeklyGoalsForWeek();
 
   if (groupAccess.status === "pending") {
     return <GroupAccessPending />;
@@ -23,7 +23,7 @@ export default async function HomePage() {
           private group progress.
         </p>
       </section>
-      <DashboardPreview />
+      <WeeklyGoalsSummary goals={goals} weekStartDate={weekStartDate} />
     </div>
   );
 }

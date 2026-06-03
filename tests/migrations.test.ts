@@ -74,6 +74,9 @@ describe("Supabase migrations", () => {
     const rlsMigration = readMigration(
       "20260603000200_enable_rls_and_storage.sql"
     );
+    const goalLockMigration = readMigration(
+      "20260603000400_enforce_weekly_goal_create_lock.sql"
+    );
 
     [
       "profiles_insert_own_profile",
@@ -89,6 +92,12 @@ describe("Supabase migrations", () => {
     expect(rlsMigration).toContain("public.is_weekly_goal_unlocked");
     expect(rlsMigration).toContain("America/New_York");
     expect(rlsMigration).toContain("interval '23 hours 59 minutes'");
+    expect(goalLockMigration).toContain(
+      'drop policy if exists "weekly_goals_insert_own_goals"'
+    );
+    expect(goalLockMigration).toContain(
+      "and public.is_weekly_goal_unlocked(week_start_date)"
+    );
     expect(rlsMigration).not.toContain("activity_logs_update");
     expect(rlsMigration).not.toContain(
       "email_events_select_own_or_group_events"

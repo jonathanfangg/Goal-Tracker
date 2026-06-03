@@ -7,6 +7,11 @@ export type ApprovedGroupAccess = {
     name: string;
   };
   membershipId: string;
+  profile: {
+    displayName: string;
+    email: string;
+    id: string;
+  };
   role: "admin" | "member";
   status: "approved";
 };
@@ -20,6 +25,12 @@ export type GroupAccess = ApprovedGroupAccess | PendingGroupAccess;
 type GroupRow = {
   id: string;
   name: string;
+};
+
+export type GroupAccessProfile = {
+  display_name: string;
+  email: string;
+  id: string;
 };
 
 export type ApprovedGroupMembershipRow = {
@@ -39,7 +50,8 @@ function normalizeGroupRow(groups: GroupRow | GroupRow[] | null) {
 }
 
 export function toGroupAccess(
-  membership: ApprovedGroupMembershipRow | null
+  membership: ApprovedGroupMembershipRow | null,
+  profile: GroupAccessProfile
 ): GroupAccess {
   if (!membership || membership.status !== "approved") {
     return pendingGroupAccess;
@@ -57,6 +69,11 @@ export function toGroupAccess(
       name: group.name
     },
     membershipId: membership.id,
+    profile: {
+      displayName: profile.display_name,
+      email: profile.email,
+      id: profile.id
+    },
     role: membership.role,
     status: "approved"
   };
@@ -86,5 +103,5 @@ export async function getApprovedGroupAccess(): Promise<GroupAccess> {
     throw error;
   }
 
-  return toGroupAccess(data);
+  return toGroupAccess(data, profile);
 }
