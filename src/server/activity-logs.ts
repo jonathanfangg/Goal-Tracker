@@ -208,6 +208,27 @@ async function getSignedProofPhotoUrl(path: string) {
   return data.signedUrl;
 }
 
+// Signs many proof-photo paths in one request. Access is still enforced by
+// storage RLS, so only approved group members get usable URLs.
+export async function getSignedProofPhotoUrls(
+  paths: string[]
+): Promise<(string | null)[]> {
+  if (paths.length === 0) {
+    return [];
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.storage
+    .from(PROOF_PHOTO_BUCKET)
+    .createSignedUrls(paths, 60 * 60);
+
+  if (error || !data) {
+    return paths.map(() => null);
+  }
+
+  return data.map((item) => item.signedUrl ?? null);
+}
+
 async function getRecentActivityLogs(
   groupId: string,
   currentProfileId: string,

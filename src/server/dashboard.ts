@@ -1,13 +1,15 @@
 import { getGoalDisplayUnit } from "@/lib/goals/rules";
+import { getSignedProofPhotoUrls } from "@/server/activity-logs";
 import {
   type GroupAccess,
   getApprovedGroupMembers
 } from "@/server/group-access";
+import { recordAppEvent } from "@/server/instrumentation";
 import { createSupabaseServerClient } from "@/server/supabase";
 import { type WeeklyGoal, getWeeklyGoalsForWeek } from "@/server/weekly-goals";
-import { recordAppEvent } from "@/server/instrumentation";
 
 type DashboardActivityGoalRow = {
+  category: string;
   metric_type: WeeklyGoal["metricType"];
   metric_unit: string | null;
   title: string;
@@ -17,30 +19,38 @@ type DashboardActivityRow = {
   activity_timestamp: string;
   amount: number | string;
   id: string;
+  note: string | null;
   profiles: { display_name: string } | { display_name: string }[] | null;
-  weekly_goals: DashboardActivityGoalRow | DashboardActivityGoalRow[] | null;
-};
-
-type LastActivityRow = {
-  activity_timestamp: string;
+  proof_photo_path: string;
   user_id: string;
-};
-
-export type DashboardMember = {
-  goals: WeeklyGoal[];
-  isCurrentUser: boolean;
-  lastActivityAt: string | null;
-  name: string;
-  profileId: string;
+  weekly_goal_id: string;
+  weekly_goals: DashboardActivityGoalRow | DashboardActivityGoalRow[] | null;
 };
 
 export type DashboardActivity = {
   amount: number;
   displayUnit: string;
+  goalCategory: string;
+  goalId: string;
   goalTitle: string;
   id: string;
+  note: string | null;
   ownerName: string;
+  proofPhotoUrl: string | null;
   timestamp: string;
+  userId: string;
+};
+
+export type DashboardGoal = WeeklyGoal & {
+  activities: DashboardActivity[];
+};
+
+export type DashboardMember = {
+  goals: DashboardGoal[];
+  isCurrentUser: boolean;
+  lastActivityAt: string | null;
+  name: string;
+  profileId: string;
 };
 
 export type GroupDashboard = {
@@ -50,29 +60,13 @@ export type GroupDashboard = {
   weekStartDate: string;
 };
 
-const RECENT_ACTIVITY_LIMIT = 6;
-// V1 groups are 2-5 people, so a generous recent window covers every
-// member's latest log when deriving per-member last activity.
-const LAST_ACTIVITY_SCAN_LIMIT = 200;
-
 function normalizeJoinedRow<TRow>(row: TRow | TRow[] | null) {
   return Array.isArray(row) ? row[0] : row;
 }
 
-export function reduceLastActivityByMember(rows: LastActivityRow[]) {
-  return rows.reduce<Record<string, string>>((latest, row) => {
-    const current = latest[row.user_id];
-
-    if (!current || row.activity_timestamp > current) {
-      latest[row.user_id] = row.activity_timestamp;
-    }
-
-    return latest;
-  }, {});
-}
-
 export function toDashboardActivity(
-  row: DashboardActivityRow
+  row: DashboardActivityRow,
+  proofPhotoUrl: string | null
 ): DashboardActivity {
   const goal = normalizeJoinedRow(row.weekly_goals);
   const profile = normalizeJoinedRow(row.profiles);
@@ -82,22 +76,52 @@ export function toDashboardActivity(
     displayUnit: goal
       ? getGoalDisplayUnit(goal.metric_type, goal.metric_unit)
       : "units",
+    goalCategory: goal?.category ?? "Goal",
+    goalId: row.weekly_goal_id,
     goalTitle: goal?.title ?? "Weekly goal",
     id: row.id,
+    note: row.note,
     ownerName: profile?.display_name ?? "Group member",
-    timestamp: row.activity_timestamp
+    proofPhotoUrl,
+    timestamp: row.activity_timestamp,
+    userId: row.user_id
   };
 }
 
+export function groupActivitiesByGoal(activities: DashboardActivity[]) {
+  return activities.reduce<Record<string, DashboardActivity[]>>(
+    (grouped, activity) => {
+      (grouped[activity.goalId] ??= []).push(activity);
+
+      return grouped;
+    },
+    {}
+  );
+}
+
+export function lastActivityByMember(activities: DashboardActivity[]) {
+  return activities.reduce<Record<string, string>>((latest, activity) => {
+    const current = latest[activity.userId];
+
+    if (!current || activity.timestamp > current) {
+      latest[activity.userId] = activity.timestamp;
+    }
+
+    return latest;
+  }, {});
+}
+
 export function groupGoalsByMember({
+  activitiesByGoal,
   currentProfileId,
   goals,
-  lastActivityByMember,
+  lastActivity,
   members
 }: {
+  activitiesByGoal: Record<string, DashboardActivity[]>;
   currentProfileId: string;
   goals: WeeklyGoal[];
-  lastActivityByMember: Record<string, string>;
+  lastActivity: Record<string, string>;
   members: { name: string; profileId: string }[];
 }): DashboardMember[] {
   const goalsByMember = goals.reduce<Record<string, WeeklyGoal[]>>(
@@ -111,9 +135,12 @@ export function groupGoalsByMember({
 
   return members
     .map((member) => ({
-      goals: goalsByMember[member.profileId] ?? [],
+      goals: (goalsByMember[member.profileId] ?? []).map((goal) => ({
+        ...goal,
+        activities: activitiesByGoal[goal.id] ?? []
+      })),
       isCurrentUser: member.profileId === currentProfileId,
-      lastActivityAt: lastActivityByMember[member.profileId] ?? null,
+      lastActivityAt: lastActivity[member.profileId] ?? null,
       name: member.name,
       profileId: member.profileId
     }))
@@ -139,10 +166,12 @@ export async function getGroupDashboard(): Promise<GroupDashboard> {
   }
 
   const groupId = groupAccess.group.id;
-  const [members, recentActivity, lastActivityByMember] = await Promise.all([
+  const [members, activities] = await Promise.all([
     getApprovedGroupMembers(groupId),
-    getRecentGroupActivity(groupId),
-    getLastActivityByMember(groupId)
+    getWeekActivities(
+      groupId,
+      goals.map((goal) => goal.id)
+    )
   ]);
 
   await recordAppEvent({
@@ -155,46 +184,43 @@ export async function getGroupDashboard(): Promise<GroupDashboard> {
   return {
     groupAccess,
     members: groupGoalsByMember({
+      activitiesByGoal: groupActivitiesByGoal(activities),
       currentProfileId: groupAccess.profile.id,
       goals,
-      lastActivityByMember,
+      lastActivity: lastActivityByMember(activities),
       members
     }),
-    recentActivity,
+    recentActivity: activities,
     weekStartDate
   };
 }
 
-async function getRecentGroupActivity(groupId: string) {
+async function getWeekActivities(
+  groupId: string,
+  goalIds: string[]
+): Promise<DashboardActivity[]> {
+  if (goalIds.length === 0) {
+    return [];
+  }
+
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("activity_logs")
     .select(
-      "id, amount, activity_timestamp, profiles!inner(display_name), weekly_goals!inner(title, metric_type, metric_unit)"
+      "id, weekly_goal_id, user_id, amount, activity_timestamp, note, proof_photo_path, profiles!inner(display_name), weekly_goals!inner(title, category, metric_type, metric_unit)"
     )
     .eq("group_id", groupId)
-    .order("activity_timestamp", { ascending: false })
-    .limit(RECENT_ACTIVITY_LIMIT);
+    .in("weekly_goal_id", goalIds)
+    .order("activity_timestamp", { ascending: false });
 
   if (error) {
     throw error;
   }
 
-  return (data as DashboardActivityRow[]).map(toDashboardActivity);
-}
+  const rows = data as DashboardActivityRow[];
+  const signedUrls = await getSignedProofPhotoUrls(
+    rows.map((row) => row.proof_photo_path)
+  );
 
-async function getLastActivityByMember(groupId: string) {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("activity_logs")
-    .select("user_id, activity_timestamp")
-    .eq("group_id", groupId)
-    .order("activity_timestamp", { ascending: false })
-    .limit(LAST_ACTIVITY_SCAN_LIMIT);
-
-  if (error) {
-    throw error;
-  }
-
-  return reduceLastActivityByMember(data as LastActivityRow[]);
+  return rows.map((row, index) => toDashboardActivity(row, signedUrls[index]));
 }
