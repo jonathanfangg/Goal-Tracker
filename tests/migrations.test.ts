@@ -26,6 +26,12 @@ describe("Supabase migrations", () => {
     ].forEach((tableName) => {
       expect(schemaMigration).toContain(`create table public.${tableName}`);
     });
+
+    const eventsMigration = readMigration(
+      "20260603000600_create_app_events.sql"
+    );
+
+    expect(eventsMigration).toContain("create table public.app_events");
   });
 
   it("defines core constraints for goals, logs, and email deduplication", () => {
@@ -68,6 +74,39 @@ describe("Supabase migrations", () => {
         `alter table public.${tableName} enable row level security;`
       );
     });
+
+    const eventsMigration = readMigration(
+      "20260603000600_create_app_events.sql"
+    );
+
+    expect(eventsMigration).toContain(
+      "alter table public.app_events enable row level security;"
+    );
+  });
+
+  it("creates private application event storage for V1 metrics", () => {
+    const eventsMigration = readMigration(
+      "20260603000600_create_app_events.sql"
+    );
+
+    [
+      "user_signed_up",
+      "user_logged_in",
+      "goal_created",
+      "activity_logged",
+      "photo_uploaded",
+      "dashboard_viewed",
+      "recap_viewed",
+      "email_sent",
+      "email_failed"
+    ].forEach((eventName) => {
+      expect(eventsMigration).toContain(`'${eventName}'`);
+    });
+
+    expect(eventsMigration).toContain("create table public.app_events");
+    expect(eventsMigration).toContain("app_events_group_week_idx");
+    expect(eventsMigration).toContain("app_events_profile_week_idx");
+    expect(eventsMigration).not.toContain("create policy");
   });
 
   it("includes required membership and ownership policies", () => {

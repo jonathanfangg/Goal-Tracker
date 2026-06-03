@@ -10,6 +10,7 @@ import {
   parseActivityLogFormData
 } from "@/lib/activity/rules";
 import { getApprovedGroupAccess } from "@/server/group-access";
+import { recordAppEvent } from "@/server/instrumentation";
 import { createSupabaseServerClient } from "@/server/supabase";
 import { buildActivityLogMutation } from "@/server/activity-logs";
 
@@ -117,22 +118,45 @@ export async function createActivityLogAction(formData: FormData) {
     );
   }
 
-  const { error: insertError } = await supabase.from("activity_logs").insert(
-    buildActivityLogMutation({
-      activityTimestamp: parsed.fields.activityTimestamp,
-      amount: parsed.fields.amount,
-      groupId: groupAccess.group.id,
-      note: parsed.fields.note,
-      profileId: groupAccess.profile.id,
-      proofPhotoPath,
-      weeklyGoalId: parsed.fields.weeklyGoalId
-    })
-  );
+  const { data: activityLog, error: insertError } = await supabase
+    .from("activity_logs")
+    .insert(
+      buildActivityLogMutation({
+        activityTimestamp: parsed.fields.activityTimestamp,
+        amount: parsed.fields.amount,
+        groupId: groupAccess.group.id,
+        note: parsed.fields.note,
+        profileId: groupAccess.profile.id,
+        proofPhotoPath,
+        weeklyGoalId: parsed.fields.weeklyGoalId
+      })
+    )
+    .select("id")
+    .single<{ id: string }>();
 
   if (insertError) {
     await supabase.storage.from(PROOF_PHOTO_BUCKET).remove([proofPhotoPath]);
     logActivityRedirect("error", insertError.message);
   }
+
+  await Promise.all([
+    recordAppEvent({
+      eventType: "activity_logged",
+      groupId: groupAccess.group.id,
+      profileId: groupAccess.profile.id,
+      relatedActivityLogId: activityLog.id,
+      relatedGoalId: parsed.fields.weeklyGoalId,
+      weekStartDate: goalWeekStartDate
+    }),
+    recordAppEvent({
+      eventType: "photo_uploaded",
+      groupId: groupAccess.group.id,
+      profileId: groupAccess.profile.id,
+      relatedActivityLogId: activityLog.id,
+      relatedGoalId: parsed.fields.weeklyGoalId,
+      weekStartDate: goalWeekStartDate
+    })
+  ]);
 
   revalidatePath("/");
   revalidatePath("/goals");

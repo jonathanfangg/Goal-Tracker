@@ -44,4 +44,6 @@ export function createSupabaseServiceClient() {
   });
 }
 
-export type SupabaseServiceClient = ReturnType<typeof createSupabaseServiceClient>;
+export type SupabaseServiceClient = ReturnType<
+  typeof createSupabaseServiceClient
+>;

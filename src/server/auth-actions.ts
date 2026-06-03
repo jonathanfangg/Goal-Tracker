@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { parseLoginFormData, parseSignUpFormData } from "@/lib/auth/validation";
+import { recordAppEvent } from "@/server/instrumentation";
 import { ensureUserProfile } from "@/server/profiles";
 import { createSupabaseServerClient } from "@/server/supabase";
 
@@ -37,7 +38,13 @@ export async function loginAction(formData: FormData) {
   }
 
   if (user) {
-    await ensureUserProfile(supabase, user);
+    const profile = await ensureUserProfile(supabase, user);
+
+    await recordAppEvent({
+      authUserId: user.id,
+      eventType: "user_logged_in",
+      profileId: profile.id
+    });
   }
 
   redirect("/");
@@ -54,7 +61,10 @@ export async function signUpAction(formData: FormData) {
   const origin = headerStore.get("origin") ?? "http://localhost:3000";
   const supabase = await createSupabaseServerClient();
 
-  const { error } = await supabase.auth.signUp({
+  const {
+    data: { user },
+    error
+  } = await supabase.auth.signUp({
     email: parsed.fields.email,
     options: {
       data: {
@@ -68,6 +78,11 @@ export async function signUpAction(formData: FormData) {
   if (error) {
     authRedirect("/sign-up", "error", error.message);
   }
+
+  await recordAppEvent({
+    authUserId: user?.id ?? null,
+    eventType: "user_signed_up"
+  });
 
   authRedirect(
     "/login",

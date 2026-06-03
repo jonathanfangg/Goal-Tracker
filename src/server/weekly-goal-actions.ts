@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { parseGoalFormData, isGoalEditable } from "@/lib/goals/rules";
 import { getApprovedGroupAccess } from "@/server/group-access";
+import { recordAppEvent } from "@/server/instrumentation";
 import { createSupabaseServerClient } from "@/server/supabase";
 import { buildWeeklyGoalMutation } from "@/server/weekly-goals";
 
@@ -66,13 +67,23 @@ export async function createWeeklyGoalAction(formData: FormData) {
   const fields = parseGoalOrRedirect(formData);
   const groupAccess = await getApprovedAccessOrRedirect(fields.weekStartDate);
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("weekly_goals")
-    .insert(buildWeeklyGoalMutation(fields, groupAccess));
+    .insert(buildWeeklyGoalMutation(fields, groupAccess))
+    .select("id")
+    .single<{ id: string }>();
 
   if (error) {
     goalsRedirect(fields.weekStartDate, "error", error.message);
   }
+
+  await recordAppEvent({
+    eventType: "goal_created",
+    groupId: groupAccess.group.id,
+    profileId: groupAccess.profile.id,
+    relatedGoalId: data.id,
+    weekStartDate: fields.weekStartDate
+  });
 
   revalidatePath("/goals");
   goalsRedirect(fields.weekStartDate, "success", "Goal created.");

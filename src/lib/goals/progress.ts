@@ -119,9 +119,7 @@ export function calculateGoalProgress({
   const range = getWeekRange(weekStartDate);
   const weekElapsedFraction = getWeekElapsedFraction(weekStartDate, now);
   const expectedPercentage = weekElapsedFraction * 100;
-  const weekHasEnded = range
-    ? now.getTime() >= range.end.getTime()
-    : false;
+  const weekHasEnded = range ? now.getTime() >= range.end.getTime() : false;
 
   const status = resolveStatus({
     expectedPercentage,

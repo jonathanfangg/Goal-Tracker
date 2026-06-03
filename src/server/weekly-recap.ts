@@ -12,10 +12,7 @@ import {
 } from "@/server/group-access";
 import { recordRecapView } from "@/server/instrumentation";
 import { createSupabaseServerClient } from "@/server/supabase";
-import {
-  type WeeklyGoal,
-  getWeeklyGoalsForWeek
-} from "@/server/weekly-goals";
+import { type WeeklyGoal, getWeeklyGoalsForWeek } from "@/server/weekly-goals";
 
 type RecapActivityRow = {
   amount: number | string;
@@ -133,7 +130,8 @@ export async function getWeeklyRecap(
   selectedDate?: string
 ): Promise<WeeklyRecap> {
   const weekStartDate =
-    normalizeWeekStartDate(selectedDate ?? "") ?? getDefaultRecapWeekStartDate();
+    normalizeWeekStartDate(selectedDate ?? "") ??
+    getDefaultRecapWeekStartDate();
   const { goals, groupAccess } = await getWeeklyGoalsForWeek(weekStartDate);
 
   if (groupAccess.status === "pending") {
@@ -153,7 +151,7 @@ export async function getWeeklyRecap(
     )
   ]);
 
-  recordRecapView({
+  await recordRecapView({
     groupId: groupAccess.group.id,
     profileId: groupAccess.profile.id,
     weekStartDate

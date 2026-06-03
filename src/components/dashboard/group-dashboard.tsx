@@ -19,7 +19,9 @@ export function GroupDashboard({
         <p className="text-sm font-medium uppercase tracking-wide text-violet-700">
           Week of {weekStartDate}
         </p>
-        <h2 className="mt-1 text-2xl font-semibold tracking-tight">This week</h2>
+        <h2 className="mt-1 text-2xl font-semibold tracking-tight">
+          This week
+        </h2>
       </div>
 
       {members.length === 0 ? (
