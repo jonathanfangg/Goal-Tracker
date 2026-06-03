@@ -134,7 +134,6 @@ test.describe("private beta core flow", () => {
       .click();
     await expect(page.getByText("Goal deleted.")).toBeVisible();
 
-    await page.goto("/account");
     await page.getByRole("button", { name: "Log out" }).click();
     await expect(page).toHaveURL(/\/login/);
   });

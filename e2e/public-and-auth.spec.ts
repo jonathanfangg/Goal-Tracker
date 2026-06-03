@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const protectedRoutes = ["/", "/goals", "/log-activity", "/recap", "/account"];
+const protectedRoutes = ["/", "/goals", "/log-activity", "/feed", "/recap"];
 
 test.describe("public auth experience", () => {
   test("login page has accessible labels and navigation", async ({ page }) => {
