@@ -17,7 +17,12 @@ export async function createSupabaseServerClient() {
       },
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, options, value }) => {
-          cookieStore.set(name, value, options);
+          try {
+            cookieStore.set(name, value, options);
+          } catch {
+            // Server Components cannot write cookies. Middleware or Route
+            // Handlers can refresh the session when cookie writes are allowed.
+          }
         });
       }
     }
