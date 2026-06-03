@@ -1,0 +1,110 @@
+import { describe, expect, it } from "vitest";
+
+import type { ApprovedGroupAccess } from "@/server/group-access";
+import {
+  buildWeeklyGoalMutation,
+  toWeeklyGoal,
+  type WeeklyGoalRow
+} from "@/server/weekly-goals";
+
+const access: ApprovedGroupAccess = {
+  group: {
+    id: "group-id",
+    name: "Accountability Group"
+  },
+  membershipId: "membership-id",
+  profile: {
+    displayName: "Jonathan",
+    email: "jonathan@example.com",
+    id: "profile-id"
+  },
+  role: "member",
+  status: "approved"
+};
+
+const weeklyGoalRow: WeeklyGoalRow = {
+  category: "Reading",
+  created_at: "2026-06-01T12:00:00.000Z",
+  description: "Finish one book",
+  group_id: "group-id",
+  id: "goal-id",
+  metric_type: "pages",
+  metric_unit: null,
+  profiles: {
+    display_name: "Jonathan",
+    id: "profile-id"
+  },
+  target_amount: "120",
+  title: "Read every night",
+  updated_at: "2026-06-01T12:00:00.000Z",
+  user_id: "profile-id",
+  week_start_date: "2026-06-01"
+};
+
+describe("weekly goal mapping", () => {
+  it("maps database rows to UI goals with owner and edit state", () => {
+    expect(
+      toWeeklyGoal(
+        weeklyGoalRow,
+        "profile-id",
+        new Date("2026-06-02T03:59:59.000Z")
+      )
+    ).toMatchObject({
+      displayUnit: "pages",
+      isEditable: true,
+      isOwnGoal: true,
+      ownerName: "Jonathan",
+      targetAmount: 120
+    });
+  });
+
+  it("does not mark other members' goals as editable", () => {
+    expect(
+      toWeeklyGoal(
+        {
+          ...weeklyGoalRow,
+          user_id: "other-profile-id"
+        },
+        "profile-id",
+        new Date("2026-06-02T03:59:59.000Z")
+      ).isEditable
+    ).toBe(false);
+  });
+
+  it("does not mark locked own goals as editable", () => {
+    expect(
+      toWeeklyGoal(
+        weeklyGoalRow,
+        "profile-id",
+        new Date("2026-06-02T04:00:00.000Z")
+      ).isEditable
+    ).toBe(false);
+  });
+
+  it("builds insert/update payloads from validated form fields", () => {
+    expect(
+      buildWeeklyGoalMutation(
+        {
+          category: "Applications",
+          description: null,
+          metricType: "custom",
+          metricUnit: "drafts",
+          targetAmount: 3,
+          title: "Write application drafts",
+          weekStartDate: "2026-06-01"
+        },
+        access
+      )
+    ).toEqual({
+      category: "Applications",
+      description: null,
+      group_id: "group-id",
+      metric_type: "custom",
+      metric_unit: "drafts",
+      target_amount: 3,
+      title: "Write application drafts",
+      user_id: "profile-id",
+      week_start_date: "2026-06-01"
+    });
+  });
+});
