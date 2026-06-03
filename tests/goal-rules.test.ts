@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { GOAL_CATEGORIES } from "@/lib/goals/constants";
 import {
   getCurrentWeekStartDate,
   getGoalDisplayUnit,
@@ -22,6 +23,16 @@ function buildFormData(entries: Record<string, string>) {
 }
 
 describe("weekly goal rules", () => {
+  it("uses the V1 goal category list", () => {
+    expect(GOAL_CATEGORIES).toEqual([
+      "Reading",
+      "LeetCode",
+      "Running",
+      "Lifting",
+      "Other"
+    ]);
+  });
+
   it("normalizes any selected day to the Monday week start", () => {
     expect(normalizeWeekStartDate("2026-06-03")).toBe("2026-06-01");
     expect(normalizeWeekStartDate("2026-06-07")).toBe("2026-06-01");
