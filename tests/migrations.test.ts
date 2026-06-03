@@ -172,6 +172,24 @@ describe("Supabase migrations", () => {
     );
   });
 
+  it("adds an end time and duration constraint to activity logs", () => {
+    const durationMigration = readMigration(
+      "20260603001000_add_activity_duration.sql"
+    );
+
+    expect(durationMigration).toContain(
+      "alter table public.activity_logs\n  add column ended_at timestamptz;"
+    );
+    expect(durationMigration).toContain(
+      "set ended_at = activity_timestamp"
+    );
+    expect(durationMigration).toContain("alter column ended_at set not null");
+    expect(durationMigration).toContain(
+      "constraint activity_logs_ended_at_after_start"
+    );
+    expect(durationMigration).toContain("check (ended_at >= activity_timestamp)");
+  });
+
   it("creates a private proof photo bucket with storage policies", () => {
     const rlsMigration = readMigration(
       "20260603000200_enable_rls_and_storage.sql"
