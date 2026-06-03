@@ -5,6 +5,7 @@ import type { ActivityLog } from "@/server/activity-logs";
 
 type ActivityLogListProps = {
   logs: ActivityLog[];
+  showOwnerActions?: boolean;
 };
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -12,7 +13,10 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
   timeStyle: "short"
 });
 
-export function ActivityLogList({ logs }: ActivityLogListProps) {
+export function ActivityLogList({
+  logs,
+  showOwnerActions = true
+}: ActivityLogListProps) {
   if (logs.length === 0) {
     return (
       <section className="rounded-lg border border-violet-400 bg-violet-100/95 p-6 shadow-sm">
@@ -70,7 +74,7 @@ export function ActivityLogList({ logs }: ActivityLogListProps) {
                 <p className="mt-3 text-sm text-violet-900">{log.note}</p>
               ) : null}
 
-              {log.isOwnLog ? (
+              {showOwnerActions && log.isOwnLog ? (
                 <form action={deleteActivityLogAction} className="mt-4">
                   <input name="activityLogId" type="hidden" value={log.id} />
                   <FormSubmitButton
