@@ -26,3 +26,41 @@ export function getPublicSupabaseEnv(): PublicSupabaseEnv {
     NEXT_PUBLIC_SUPABASE_ANON_KEY: env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   };
 }
+
+export function getServiceRoleKey(): string {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!key) {
+    throw new Error(
+      "Missing required environment variable: SUPABASE_SERVICE_ROLE_KEY"
+    );
+  }
+
+  return key;
+}
+
+export type EmailConfig = {
+  appBaseUrl: string;
+  enabled: boolean;
+  from: string;
+  resendApiKey: string;
+};
+
+export function getEmailConfig(): EmailConfig {
+  return {
+    appBaseUrl: process.env.APP_BASE_URL ?? "",
+    enabled: process.env.ENABLE_EMAIL_NOTIFICATIONS === "true",
+    from: process.env.EMAIL_FROM ?? "",
+    resendApiKey: process.env.RESEND_API_KEY ?? ""
+  };
+}
+
+export function getCronSecret(): string {
+  const secret = process.env.CRON_SECRET;
+
+  if (!secret) {
+    throw new Error("Missing required environment variable: CRON_SECRET");
+  }
+
+  return secret;
+}

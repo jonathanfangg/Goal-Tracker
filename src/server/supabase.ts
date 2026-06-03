@@ -1,7 +1,8 @@
+import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
-import { getPublicSupabaseEnv } from "@/lib/env";
+import { getPublicSupabaseEnv, getServiceRoleKey } from "@/lib/env";
 
 export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
@@ -25,6 +26,20 @@ export async function createSupabaseServerClient() {
           }
         });
       }
+    }
+  });
+}
+
+// Bypasses Row Level Security for trusted server-side jobs (e.g. scheduled
+// email sends). Never import this from client code; it requires the
+// server-only service role key.
+export function createSupabaseServiceClient() {
+  const { NEXT_PUBLIC_SUPABASE_URL: supabaseUrl } = getPublicSupabaseEnv();
+
+  return createClient(supabaseUrl, getServiceRoleKey(), {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false
     }
   });
 }
