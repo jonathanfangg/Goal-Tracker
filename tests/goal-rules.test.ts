@@ -3,10 +3,13 @@ import { describe, expect, it } from "vitest";
 import { GOAL_CATEGORIES } from "@/lib/goals/constants";
 import {
   getCurrentWeekStartDate,
+  getGoalCreateDeadline,
   getGoalDisplayUnit,
   getGoalEditDeadline,
   getPreviousWeekStartDate,
   hasWeekEnded,
+  isGoalCreationAllowed,
+  isGoalDeletable,
   isGoalEditable,
   normalizeWeekStartDate,
   parseGoalFormData
@@ -45,22 +48,73 @@ describe("weekly goal rules", () => {
     );
   });
 
-  it("uses Monday 11:59 PM Eastern as the edit deadline", () => {
+  it("uses Monday 12:00 AM Eastern as the edit deadline", () => {
     expect(getGoalEditDeadline("2026-06-01")?.toISOString()).toBe(
-      "2026-06-02T03:59:59.000Z"
+      "2026-06-01T04:00:00.000Z"
     );
     expect(getGoalEditDeadline("2026-01-05")?.toISOString()).toBe(
-      "2026-01-06T04:59:59.000Z"
+      "2026-01-05T05:00:00.000Z"
     );
   });
 
-  it("allows goal edits until the deadline and blocks them after", () => {
-    expect(isGoalEditable("2026-06-01", new Date("2026-06-02T03:59:59Z"))).toBe(
-      true
+  it("allows creation through Thursday night Eastern", () => {
+    expect(getGoalCreateDeadline("2026-06-01")?.toISOString()).toBe(
+      "2026-06-05T03:59:59.000Z"
     );
-    expect(isGoalEditable("2026-06-01", new Date("2026-06-02T04:00:00Z"))).toBe(
-      false
-    );
+    expect(
+      isGoalCreationAllowed("2026-06-01", new Date("2026-06-05T03:59:59Z"))
+    ).toBe(true);
+    expect(
+      isGoalCreationAllowed("2026-06-01", new Date("2026-06-05T04:00:00Z"))
+    ).toBe(false);
+  });
+
+  it("edits only pre-week goals before Monday starts", () => {
+    expect(
+      isGoalEditable({
+        createdAt: "2026-05-31T18:00:00.000Z",
+        now: new Date("2026-06-01T03:59:59Z"),
+        weekStartDate: "2026-06-01"
+      })
+    ).toBe(true);
+    expect(
+      isGoalEditable({
+        createdAt: "2026-05-31T18:00:00.000Z",
+        now: new Date("2026-06-01T04:00:00Z"),
+        weekStartDate: "2026-06-01"
+      })
+    ).toBe(false);
+    expect(
+      isGoalEditable({
+        createdAt: "2026-06-01T12:00:00.000Z",
+        now: new Date("2026-06-01T13:00:00Z"),
+        weekStartDate: "2026-06-01"
+      })
+    ).toBe(false);
+  });
+
+  it("deletes pre-week goals only before Monday and in-week goals during the week", () => {
+    expect(
+      isGoalDeletable({
+        createdAt: "2026-05-31T18:00:00.000Z",
+        now: new Date("2026-06-01T03:59:59Z"),
+        weekStartDate: "2026-06-01"
+      })
+    ).toBe(true);
+    expect(
+      isGoalDeletable({
+        createdAt: "2026-05-31T18:00:00.000Z",
+        now: new Date("2026-06-01T04:00:00Z"),
+        weekStartDate: "2026-06-01"
+      })
+    ).toBe(false);
+    expect(
+      isGoalDeletable({
+        createdAt: "2026-06-01T12:00:00.000Z",
+        now: new Date("2026-06-04T20:00:00Z"),
+        weekStartDate: "2026-06-01"
+      })
+    ).toBe(true);
   });
 
   it("steps back one week from a week start date", () => {

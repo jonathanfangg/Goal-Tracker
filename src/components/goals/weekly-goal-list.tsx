@@ -1,7 +1,11 @@
+import { FormSubmitButton } from "@/components/form-submit-button";
 import { GoalForm } from "@/components/goals/goal-form";
 import { GoalStatusBadge } from "@/components/goals/goal-status-badge";
 import { formatAmount, formatPercentage } from "@/lib/format";
-import { updateWeeklyGoalAction } from "@/server/weekly-goal-actions";
+import {
+  deleteWeeklyGoalAction,
+  updateWeeklyGoalAction
+} from "@/server/weekly-goal-actions";
 import type { WeeklyGoal } from "@/server/weekly-goals";
 
 type WeeklyGoalListProps = {
@@ -86,19 +90,31 @@ export function WeeklyGoalList({ goals, weekStartDate }: WeeklyGoalListProps) {
           {goal.isOwnGoal ? (
             <div className="mt-4 border-t border-violet-300 pt-4">
               {goal.isEditable ? (
-                <details>
-                  <summary className="cursor-pointer text-sm font-semibold text-violet-950">
-                    Edit goal
-                  </summary>
-                  <div className="mt-4">
-                    <GoalForm
-                      action={updateWeeklyGoalAction}
-                      goal={goal}
-                      submitLabel="Save goal"
-                      weekStartDate={weekStartDate}
-                    />
-                  </div>
-                </details>
+                <div className="space-y-3">
+                  <details>
+                    <summary className="cursor-pointer text-sm font-semibold text-violet-950">
+                      Edit goal
+                    </summary>
+                    <div className="mt-4">
+                      <GoalForm
+                        action={updateWeeklyGoalAction}
+                        goal={goal}
+                        submitLabel="Save goal"
+                        weekStartDate={weekStartDate}
+                      />
+                    </div>
+                  </details>
+                  {goal.isDeletable ? (
+                    <GoalDeleteForm goal={goal} weekStartDate={weekStartDate} />
+                  ) : null}
+                </div>
+              ) : goal.isDeletable ? (
+                <div className="space-y-3">
+                  <p className="text-sm font-medium text-violet-900">
+                    This goal is locked for edits, but you can delete it.
+                  </p>
+                  <GoalDeleteForm goal={goal} weekStartDate={weekStartDate} />
+                </div>
               ) : (
                 <p className="text-sm font-medium text-violet-900">
                   Editing is locked for this week.
@@ -109,5 +125,23 @@ export function WeeklyGoalList({ goals, weekStartDate }: WeeklyGoalListProps) {
         </article>
       ))}
     </section>
+  );
+}
+
+function GoalDeleteForm({
+  goal,
+  weekStartDate
+}: {
+  goal: WeeklyGoal;
+  weekStartDate: string;
+}) {
+  return (
+    <form action={deleteWeeklyGoalAction}>
+      <input name="goalId" type="hidden" value={goal.id} />
+      <input name="weekStartDate" type="hidden" value={weekStartDate} />
+      <FormSubmitButton pendingLabel="Deleting..." variant="secondary">
+        Delete goal
+      </FormSubmitButton>
+    </form>
   );
 }

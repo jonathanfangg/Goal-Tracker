@@ -189,11 +189,19 @@ export function hasWeekEnded(weekStartDate: string, now = new Date()) {
 }
 
 export function getGoalEditDeadline(weekStartDate: string) {
+  const range = getWeekRange(weekStartDate);
+
+  return range?.start ?? null;
+}
+
+export function getGoalCreateDeadline(weekStartDate: string) {
   const parsed = parseDateOnly(weekStartDate);
 
   if (!parsed) {
     return null;
   }
+
+  parsed.setUTCDate(parsed.getUTCDate() + 3);
 
   return zonedDateTimeToUtc({
     day: parsed.getUTCDate(),
@@ -205,10 +213,74 @@ export function getGoalEditDeadline(weekStartDate: string) {
   });
 }
 
-export function isGoalEditable(weekStartDate: string, now = new Date()) {
-  const deadline = getGoalEditDeadline(weekStartDate);
+export function isGoalCreationAllowed(weekStartDate: string, now = new Date()) {
+  const deadline = getGoalCreateDeadline(weekStartDate);
 
   return deadline ? now.getTime() <= deadline.getTime() : false;
+}
+
+function parseGoalCreatedAt(createdAt: string | Date) {
+  const date = createdAt instanceof Date ? createdAt : new Date(createdAt);
+
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export function wasGoalCreatedBeforeWeek({
+  createdAt,
+  weekStartDate
+}: {
+  createdAt: string | Date;
+  weekStartDate: string;
+}) {
+  const created = parseGoalCreatedAt(createdAt);
+  const range = getWeekRange(weekStartDate);
+
+  return Boolean(created && range && created.getTime() < range.start.getTime());
+}
+
+export function isGoalEditable({
+  createdAt,
+  now = new Date(),
+  weekStartDate
+}: {
+  createdAt: string | Date;
+  now?: Date;
+  weekStartDate: string;
+}) {
+  const range = getWeekRange(weekStartDate);
+
+  return Boolean(
+    range &&
+    wasGoalCreatedBeforeWeek({ createdAt, weekStartDate }) &&
+    now.getTime() < range.start.getTime()
+  );
+}
+
+export function isGoalDeletable({
+  createdAt,
+  now = new Date(),
+  weekStartDate
+}: {
+  createdAt: string | Date;
+  now?: Date;
+  weekStartDate: string;
+}) {
+  const created = parseGoalCreatedAt(createdAt);
+  const range = getWeekRange(weekStartDate);
+  const createDeadline = getGoalCreateDeadline(weekStartDate);
+
+  if (!created || !range || !createDeadline) {
+    return false;
+  }
+
+  if (created.getTime() < range.start.getTime()) {
+    return now.getTime() < range.start.getTime();
+  }
+
+  return (
+    created.getTime() <= createDeadline.getTime() &&
+    now.getTime() < range.end.getTime()
+  );
 }
 
 export function getGoalMetricUnit(

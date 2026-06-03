@@ -15,6 +15,7 @@ function buildGoal(overrides: Partial<WeeklyGoal> = {}): WeeklyGoal {
     displayUnit: "miles",
     groupId: "group-id",
     id: "goal-id",
+    isDeletable: false,
     isEditable: false,
     isOwnGoal: false,
     loggedAmount: 0,

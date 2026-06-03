@@ -6,6 +6,7 @@ import { type GoalProgress, calculateGoalProgress } from "@/lib/goals/progress";
 import {
   getCurrentWeekStartDate,
   getGoalDisplayUnit,
+  isGoalDeletable,
   isGoalEditable,
   normalizeWeekStartDate
 } from "@/lib/goals/rules";
@@ -44,6 +45,7 @@ export type WeeklyGoal = {
   displayUnit: string;
   groupId: string;
   id: string;
+  isDeletable: boolean;
   isEditable: boolean;
   isOwnGoal: boolean;
   loggedAmount: number;
@@ -98,9 +100,20 @@ export function toWeeklyGoal(
     displayUnit: getGoalDisplayUnit(row.metric_type, row.metric_unit),
     groupId: row.group_id,
     id: row.id,
+    isDeletable:
+      row.user_id === currentProfileId &&
+      isGoalDeletable({
+        createdAt: row.created_at,
+        now,
+        weekStartDate: row.week_start_date
+      }),
     isEditable:
       row.user_id === currentProfileId &&
-      isGoalEditable(row.week_start_date, now),
+      isGoalEditable({
+        createdAt: row.created_at,
+        now,
+        weekStartDate: row.week_start_date
+      }),
     isOwnGoal: row.user_id === currentProfileId,
     loggedAmount,
     metricType: row.metric_type,

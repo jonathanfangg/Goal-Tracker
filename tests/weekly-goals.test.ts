@@ -25,7 +25,7 @@ const access: ApprovedGroupAccess = {
 
 const weeklyGoalRow: WeeklyGoalRow = {
   category: "Reading",
-  created_at: "2026-06-01T12:00:00.000Z",
+  created_at: "2026-05-31T12:00:00.000Z",
   description: "Finish one book",
   group_id: "group-id",
   id: "goal-id",
@@ -49,10 +49,11 @@ describe("weekly goal mapping", () => {
         weeklyGoalRow,
         "profile-id",
         4,
-        new Date("2026-06-02T03:59:59.000Z")
+        new Date("2026-06-01T03:59:59.000Z")
       )
     ).toMatchObject({
       displayUnit: "pages",
+      isDeletable: true,
       isEditable: true,
       isOwnGoal: true,
       loggedAmount: 4,
@@ -84,7 +85,7 @@ describe("weekly goal mapping", () => {
         },
         "profile-id",
         0,
-        new Date("2026-06-02T03:59:59.000Z")
+        new Date("2026-06-01T03:59:59.000Z")
       ).isEditable
     ).toBe(false);
   });
@@ -95,9 +96,26 @@ describe("weekly goal mapping", () => {
         weeklyGoalRow,
         "profile-id",
         0,
-        new Date("2026-06-02T04:00:00.000Z")
+        new Date("2026-06-01T04:00:00.000Z")
       ).isEditable
     ).toBe(false);
+  });
+
+  it("marks in-week auto-locked goals as deletable but not editable", () => {
+    expect(
+      toWeeklyGoal(
+        {
+          ...weeklyGoalRow,
+          created_at: "2026-06-01T12:00:00.000Z"
+        },
+        "profile-id",
+        0,
+        new Date("2026-06-04T16:00:00.000Z")
+      )
+    ).toMatchObject({
+      isDeletable: true,
+      isEditable: false
+    });
   });
 
   it("builds insert/update payloads from validated form fields", () => {

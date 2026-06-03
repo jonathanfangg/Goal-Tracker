@@ -119,26 +119,43 @@ describe("Supabase migrations", () => {
     const activityWeekMigration = readMigration(
       "20260603000500_enforce_activity_log_week.sql"
     );
+    const goalLockRulesMigration = readMigration(
+      "20260603000700_update_weekly_goal_lock_rules.sql"
+    );
 
     [
       "profiles_insert_own_profile",
       "weekly_goals_insert_own_goals",
       "weekly_goals_update_own_goals",
+      "weekly_goals_delete_own_goals",
       "activity_logs_insert_own_goal_logs",
       "activity_logs_delete_own_logs",
       "email_events_select_own_events"
     ].forEach((policyName) => {
-      expect(rlsMigration).toContain(`create policy "${policyName}"`);
+      expect(`${rlsMigration}\n${goalLockRulesMigration}`).toContain(
+        `create policy "${policyName}"`
+      );
     });
 
     expect(rlsMigration).toContain("public.is_weekly_goal_unlocked");
     expect(rlsMigration).toContain("America/New_York");
-    expect(rlsMigration).toContain("interval '23 hours 59 minutes'");
     expect(goalLockMigration).toContain(
       'drop policy if exists "weekly_goals_insert_own_goals"'
     );
     expect(goalLockMigration).toContain(
       "and public.is_weekly_goal_unlocked(week_start_date)"
+    );
+    expect(goalLockRulesMigration).toContain(
+      "create or replace function public.is_weekly_goal_create_allowed"
+    );
+    expect(goalLockRulesMigration).toContain(
+      "interval '3 days 23 hours 59 minutes 59 seconds'"
+    );
+    expect(goalLockRulesMigration).toContain(
+      "create or replace function public.is_weekly_goal_editable"
+    );
+    expect(goalLockRulesMigration).toContain(
+      'create policy "weekly_goals_delete_own_goals"'
     );
     expect(activityWeekMigration).toContain(
       "create or replace function public.is_activity_log_in_goal_week"
