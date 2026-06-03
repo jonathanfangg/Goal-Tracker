@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "dev": "next dev",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "build": "next build"
+  }
+}
