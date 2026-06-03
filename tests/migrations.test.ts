@@ -1,0 +1,108 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+const migrationsPath = join(process.cwd(), "supabase", "migrations");
+
+function readMigration(fileName: string) {
+  return readFileSync(join(migrationsPath, fileName), "utf8");
+}
+
+describe("Supabase migrations", () => {
+  it("creates the V1 application tables", () => {
+    const schemaMigration = readMigration(
+      "20260603000100_create_app_schema.sql"
+    );
+
+    [
+      "profiles",
+      "groups",
+      "group_memberships",
+      "weekly_goals",
+      "activity_logs",
+      "weekly_recaps",
+      "email_events"
+    ].forEach((tableName) => {
+      expect(schemaMigration).toContain(`create table public.${tableName}`);
+    });
+  });
+
+  it("defines core constraints for goals, logs, and email deduplication", () => {
+    const schemaMigration = readMigration(
+      "20260603000100_create_app_schema.sql"
+    );
+
+    expect(schemaMigration).toContain(
+      "constraint weekly_goals_target_amount_positive check (target_amount > 0)"
+    );
+    expect(schemaMigration).toContain(
+      "constraint weekly_goals_custom_unit_required"
+    );
+    expect(schemaMigration).toContain(
+      "constraint activity_logs_amount_positive check (amount > 0)"
+    );
+    expect(schemaMigration).toContain(
+      "constraint activity_logs_proof_photo_path_not_blank"
+    );
+    expect(schemaMigration).toContain(
+      "unique (user_id, group_id, email_type, week_start_date)"
+    );
+  });
+
+  it("enables RLS for all private app tables", () => {
+    const rlsMigration = readMigration(
+      "20260603000200_enable_rls_and_storage.sql"
+    );
+
+    [
+      "profiles",
+      "groups",
+      "group_memberships",
+      "weekly_goals",
+      "activity_logs",
+      "weekly_recaps",
+      "email_events"
+    ].forEach((tableName) => {
+      expect(rlsMigration).toContain(
+        `alter table public.${tableName} enable row level security;`
+      );
+    });
+  });
+
+  it("includes required membership and ownership policies", () => {
+    const rlsMigration = readMigration(
+      "20260603000200_enable_rls_and_storage.sql"
+    );
+
+    [
+      "profiles_insert_own_profile",
+      "weekly_goals_insert_own_goals",
+      "weekly_goals_update_own_goals",
+      "activity_logs_insert_own_goal_logs",
+      "activity_logs_delete_own_logs"
+    ].forEach((policyName) => {
+      expect(rlsMigration).toContain(`create policy "${policyName}"`);
+    });
+
+    expect(rlsMigration).not.toContain("activity_logs_update");
+  });
+
+  it("creates a private proof photo bucket with storage policies", () => {
+    const rlsMigration = readMigration(
+      "20260603000200_enable_rls_and_storage.sql"
+    );
+
+    expect(rlsMigration).toContain("'proof-photos'");
+    expect(rlsMigration).toContain("false");
+    expect(rlsMigration).toContain(
+      'create policy "proof_photos_select_approved_group_members"'
+    );
+    expect(rlsMigration).toContain(
+      'create policy "proof_photos_insert_own_group_path"'
+    );
+    expect(rlsMigration).toContain(
+      'create policy "proof_photos_delete_own_group_path"'
+    );
+  });
+});
