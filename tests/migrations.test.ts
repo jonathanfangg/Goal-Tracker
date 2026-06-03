@@ -112,4 +112,15 @@ describe("Supabase migrations", () => {
       'create policy "proof_photos_delete_own_group_path"'
     );
   });
+
+  it("seeds the fixed V1 private group", () => {
+    const seedMigration = readMigration(
+      "20260603000300_seed_default_group.sql"
+    );
+
+    expect(seedMigration).toContain("insert into public.groups");
+    expect(seedMigration).toContain("'00000000-0000-4000-8000-000000000001'");
+    expect(seedMigration).toContain("'Accountability Group'");
+    expect(seedMigration).toContain("on conflict (id) do update");
+  });
 });

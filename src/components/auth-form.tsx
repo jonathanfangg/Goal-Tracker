@@ -13,15 +13,15 @@ export function AuthForm({ action, error, mode, success }: AuthFormProps) {
   const isSignUp = mode === "sign-up";
 
   return (
-    <section className="mx-auto w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+    <section className="mx-auto w-full max-w-md rounded-lg border border-violet-400 bg-violet-100/95 p-6 shadow-sm">
       <div className="space-y-2">
-        <p className="text-sm font-medium uppercase tracking-wide text-slate-500">
+        <p className="text-sm font-medium uppercase tracking-wide text-violet-700">
           Private accountability
         </p>
         <h1 className="text-3xl font-semibold tracking-tight">
           {isSignUp ? "Create account" : "Log in"}
         </h1>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-violet-900">
           {isSignUp
             ? "Create an account before a group owner manually approves access."
             : "Log in to view your private group dashboard."}
@@ -33,12 +33,12 @@ export function AuthForm({ action, error, mode, success }: AuthFormProps) {
 
         {isSignUp ? (
           <label className="block space-y-2">
-            <span className="text-sm font-medium text-slate-700">
+            <span className="text-sm font-medium text-violet-900">
               Display name
             </span>
             <input
               autoComplete="name"
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-base outline-none transition placeholder:text-slate-400 focus:border-slate-950 focus:ring-2 focus:ring-slate-950/10"
+              className="w-full rounded-md border border-violet-400 bg-violet-200/60 px-3 py-2 text-base outline-none transition placeholder:text-violet-500 focus:border-violet-800 focus:ring-2 focus:ring-violet-800/15"
               name="displayName"
               required
               type="text"
@@ -47,10 +47,10 @@ export function AuthForm({ action, error, mode, success }: AuthFormProps) {
         ) : null}
 
         <label className="block space-y-2">
-          <span className="text-sm font-medium text-slate-700">Email</span>
+          <span className="text-sm font-medium text-violet-900">Email</span>
           <input
             autoComplete="email"
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-base outline-none transition placeholder:text-slate-400 focus:border-slate-950 focus:ring-2 focus:ring-slate-950/10"
+            className="w-full rounded-md border border-violet-400 bg-violet-200/60 px-3 py-2 text-base outline-none transition placeholder:text-violet-500 focus:border-violet-800 focus:ring-2 focus:ring-violet-800/15"
             name="email"
             required
             type="email"
@@ -58,10 +58,10 @@ export function AuthForm({ action, error, mode, success }: AuthFormProps) {
         </label>
 
         <label className="block space-y-2">
-          <span className="text-sm font-medium text-slate-700">Password</span>
+          <span className="text-sm font-medium text-violet-900">Password</span>
           <input
             autoComplete={isSignUp ? "new-password" : "current-password"}
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-base outline-none transition placeholder:text-slate-400 focus:border-slate-950 focus:ring-2 focus:ring-slate-950/10"
+            className="w-full rounded-md border border-violet-400 bg-violet-200/60 px-3 py-2 text-base outline-none transition placeholder:text-violet-500 focus:border-violet-800 focus:ring-2 focus:ring-violet-800/15"
             minLength={8}
             name="password"
             required
@@ -70,17 +70,17 @@ export function AuthForm({ action, error, mode, success }: AuthFormProps) {
         </label>
 
         <button
-          className="w-full rounded-md bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-950"
+          className="w-full rounded-md bg-violet-800 px-4 py-2.5 text-sm font-semibold text-violet-50 transition hover:bg-violet-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-800"
           type="submit"
         >
           {isSignUp ? "Create account" : "Log in"}
         </button>
       </form>
 
-      <p className="mt-4 text-center text-sm text-slate-600">
+      <p className="mt-4 text-center text-sm text-violet-900">
         {isSignUp ? "Already have an account?" : "Need an account?"}{" "}
         <Link
-          className="font-medium text-slate-950 underline-offset-4 hover:underline"
+          className="font-medium text-violet-950 underline-offset-4 hover:underline"
           href={isSignUp ? "/login" : "/sign-up"}
         >
           {isSignUp ? "Log in" : "Create one"}
