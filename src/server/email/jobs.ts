@@ -185,6 +185,12 @@ async function sendBatch(
       counts.sent += 1;
     } else {
       counts.failed += 1;
+      console.error("[email] send failed", {
+        emailType,
+        error: result.error,
+        profileId: item.recipient.profileId,
+        weekStartDate
+      });
     }
   }
 
@@ -317,16 +323,15 @@ export async function runWeeklyRecapEmail(
       goals,
       members
     });
-    const emailMembers = recapMembers.map(toRecapEmailMember);
-    const items = members.map((recipient) => ({
-      email: renderWeeklyRecapEmail({
-        appBaseUrl: config.appBaseUrl,
-        groupName: group.name,
-        members: emailMembers,
-        weekStartDate
-      }),
-      recipient
-    }));
+    // The recap email is identical for everyone in the group, so render it
+    // once and reuse it for each recipient.
+    const email = renderWeeklyRecapEmail({
+      appBaseUrl: config.appBaseUrl,
+      groupName: group.name,
+      members: recapMembers.map(toRecapEmailMember),
+      weekStartDate
+    });
+    const items = members.map((recipient) => ({ email, recipient }));
 
     addCounts(
       counts,
