@@ -1,0 +1,16 @@
+{
+  "crons": [
+    {
+      "path": "/api/jobs/email?type=weekly_goal_setup_reminder",
+      "schedule": "0 12 * * 1"
+    },
+    {
+      "path": "/api/jobs/email?type=midweek_behind_pace_reminder",
+      "schedule": "0 12 * * 4"
+    },
+    {
+      "path": "/api/jobs/email?type=weekly_group_recap",
+      "schedule": "0 13 * * 1"
+    }
+  ]
+}
