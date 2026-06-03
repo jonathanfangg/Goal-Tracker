@@ -1,15 +1,11 @@
+import { ActivityViewer } from "@/components/activity/activity-viewer";
 import { GoalStatusBadge } from "@/components/goals/goal-status-badge";
-import { formatAmount, formatPercentage } from "@/lib/format";
+import { formatAmount, formatDateTime, formatPercentage } from "@/lib/format";
 import type { DashboardMember } from "@/server/dashboard";
 
 type MemberWeekCardProps = {
   member: DashboardMember;
 };
-
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeStyle: "short"
-});
 
 export function MemberWeekCard({ member }: MemberWeekCardProps) {
   return (
@@ -25,7 +21,7 @@ export function MemberWeekCard({ member }: MemberWeekCardProps) {
         </h3>
         <p className="text-xs font-medium text-violet-800">
           {member.lastActivityAt
-            ? `Last active ${dateFormatter.format(new Date(member.lastActivityAt))}`
+            ? `Last active ${formatDateTime(member.lastActivityAt)}`
             : "No activity yet"}
         </p>
       </div>
@@ -80,6 +76,37 @@ export function MemberWeekCard({ member }: MemberWeekCardProps) {
                   }}
                 />
               </div>
+
+              {goal.activities.length > 0 ? (
+                <details className="mt-3">
+                  <summary className="cursor-pointer text-sm font-semibold text-violet-950">
+                    {goal.activities.length}{" "}
+                    {goal.activities.length === 1 ? "activity" : "activities"}
+                  </summary>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {goal.activities.map((activity) => (
+                      <ActivityViewer
+                        activity={activity}
+                        key={activity.id}
+                        triggerClassName="h-16 w-16 overflow-hidden rounded-md bg-violet-200 transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-800"
+                      >
+                        {activity.proofPhotoUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            alt={`Proof for ${activity.goalTitle}`}
+                            className="h-full w-full object-cover"
+                            src={activity.proofPhotoUrl}
+                          />
+                        ) : (
+                          <span className="flex h-full w-full items-center justify-center px-1 text-center text-[10px] font-medium text-violet-900">
+                            No photo
+                          </span>
+                        )}
+                      </ActivityViewer>
+                    ))}
+                  </div>
+                </details>
+              ) : null}
             </li>
           ))}
         </ul>

@@ -10,3 +10,12 @@ export function formatAmount(value: number) {
 export function formatPercentage(value: number) {
   return `${Math.round(value)}%`;
 }
+
+const dateTimeFormatter = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "medium",
+  timeStyle: "short"
+});
+
+export function formatDateTime(value: string | number | Date) {
+  return dateTimeFormatter.format(new Date(value));
+}

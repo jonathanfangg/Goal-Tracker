@@ -124,6 +124,7 @@ export async function createActivityLogAction(formData: FormData) {
       buildActivityLogMutation({
         activityTimestamp: parsed.fields.activityTimestamp,
         amount: parsed.fields.amount,
+        endTimestamp: parsed.fields.endTimestamp,
         groupId: groupAccess.group.id,
         note: parsed.fields.note,
         profileId: groupAccess.profile.id,
@@ -161,7 +162,6 @@ export async function createActivityLogAction(formData: FormData) {
   revalidatePath("/");
   revalidatePath("/goals");
   revalidatePath("/log-activity");
-  revalidatePath("/feed");
   logActivityRedirect("success", "Activity logged.");
 }
 
@@ -206,6 +206,5 @@ export async function deleteActivityLogAction(formData: FormData) {
   revalidatePath("/");
   revalidatePath("/goals");
   revalidatePath("/log-activity");
-  revalidatePath("/feed");
   logActivityRedirect("success", "Activity deleted.");
 }

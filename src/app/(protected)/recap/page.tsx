@@ -38,7 +38,12 @@ export default async function RecapPage({ searchParams }: RecapPageProps) {
       </section>
 
       <section className="rounded-lg border border-violet-400 bg-violet-100/95 p-6 shadow-sm">
-        <h2 className="text-2xl font-semibold tracking-tight">Browse week</h2>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 className="text-2xl font-semibold tracking-tight">Browse week</h2>
+          <span className="text-xs font-semibold text-violet-700">
+            (Monday of the goal week)
+          </span>
+        </div>
         <div className="mt-4">
           <WeekSelector weekStartDate={weekStartDate} />
         </div>

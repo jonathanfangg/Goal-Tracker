@@ -252,6 +252,7 @@ export function parseActivityLogFormData(
   const weeklyGoalId = readField(formData, "weeklyGoalId");
   const amountValue = readField(formData, "amount");
   const activityTimestampValue = readField(formData, "activityTimestamp");
+  const endTimestampValue = readField(formData, "endTimestamp");
   const note = readField(formData, "note");
   const submissionId = readField(formData, "submissionId");
   const proofPhoto = readFile(formData, "proofPhoto");
@@ -276,7 +277,23 @@ export function parseActivityLogFormData(
 
   if (!activityTimestamp) {
     return {
-      error: "Choose a valid activity time.",
+      error: "Choose a valid start time.",
+      ok: false
+    };
+  }
+
+  const endTimestamp = validateTimestamp(endTimestampValue);
+
+  if (!endTimestamp) {
+    return {
+      error: "Choose a valid end time.",
+      ok: false
+    };
+  }
+
+  if (new Date(endTimestamp).getTime() < new Date(activityTimestamp).getTime()) {
+    return {
+      error: "End time must be at or after the start time.",
       ok: false
     };
   }
@@ -317,6 +334,7 @@ export function parseActivityLogFormData(
     fields: {
       activityTimestamp,
       amount,
+      endTimestamp,
       note: note || null,
       proofPhoto,
       submissionId,

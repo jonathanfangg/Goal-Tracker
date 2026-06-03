@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { PROOF_PHOTO_BUCKET } from "@/lib/activity/constants";
+import { getDurationMinutes } from "@/lib/activity/duration";
 import { getCurrentWeekStartDate } from "@/lib/goals/rules";
 import {
   type GroupAccess,
@@ -26,6 +27,7 @@ export type ActivityLogRow = {
   activity_timestamp: string;
   amount: number | string;
   created_at: string;
+  ended_at: string;
   group_id: string;
   id: string;
   note: string | null;
@@ -39,6 +41,7 @@ export type ActivityLogRow = {
 export type ActivityLog = {
   activityTimestamp: string;
   amount: number;
+  durationMinutes: number;
   goalCategory: string;
   goalId: string;
   goalMetricType: WeeklyGoal["metricType"];
@@ -76,15 +79,8 @@ export type ActivityLoggingPageData = {
   submissionId: string;
 };
 
-export type ActivityFeedData = {
-  groupAccess: GroupAccess;
-  logs: ActivityLog[];
-};
-
-// The log-activity page shows a short confirmation list; the feed shows a
-// longer recent-activity window for the whole group.
+// The log-activity page shows a recent confirmation list of group activity.
 const LOG_ACTIVITY_RECENT_LIMIT = 12;
-const FEED_RECENT_LIMIT = 30;
 
 function normalizeJoinedRow<TRow>(row: TRow | TRow[] | null) {
   return Array.isArray(row) ? row[0] : row;
@@ -118,6 +114,7 @@ export function toActivityLog(
   return {
     activityTimestamp: row.activity_timestamp,
     amount: Number(row.amount),
+    durationMinutes: getDurationMinutes(row.activity_timestamp, row.ended_at),
     goalCategory: goal?.category ?? "Goal",
     goalId: row.weekly_goal_id,
     goalMetricType: goal?.metric_type ?? "count",
@@ -135,6 +132,7 @@ export function toActivityLog(
 export function buildActivityLogMutation({
   activityTimestamp,
   amount,
+  endTimestamp,
   groupId,
   note,
   profileId,
@@ -143,6 +141,7 @@ export function buildActivityLogMutation({
 }: {
   activityTimestamp: string;
   amount: number;
+  endTimestamp: string;
   groupId: string;
   note: string | null;
   profileId: string;
@@ -152,6 +151,7 @@ export function buildActivityLogMutation({
   return {
     activity_timestamp: activityTimestamp,
     amount,
+    ended_at: endTimestamp,
     group_id: groupId,
     note,
     proof_photo_path: proofPhotoPath,
@@ -185,28 +185,6 @@ export async function getActivityLoggingPageData(): Promise<ActivityLoggingPageD
   };
 }
 
-export async function getActivityFeedData(): Promise<ActivityFeedData> {
-  const groupAccess = await getApprovedGroupAccess();
-
-  if (groupAccess.status === "pending") {
-    return {
-      groupAccess,
-      logs: []
-    };
-  }
-
-  const logs = await getRecentActivityLogs(
-    groupAccess.group.id,
-    groupAccess.profile.id,
-    FEED_RECENT_LIMIT
-  );
-
-  return {
-    groupAccess,
-    logs
-  };
-}
-
 async function getLoggableGoals(groupId: string, profileId: string) {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
@@ -237,20 +215,37 @@ async function getSignedProofPhotoUrl(path: string) {
   return data.signedUrl;
 }
 
-async function getRecentActivityLogs(
-  groupId: string,
-  currentProfileId: string,
-  limit = LOG_ACTIVITY_RECENT_LIMIT
-) {
+// Signs many proof-photo paths in one request. Access is still enforced by
+// storage RLS, so only approved group members get usable URLs.
+export async function getSignedProofPhotoUrls(
+  paths: string[]
+): Promise<(string | null)[]> {
+  if (paths.length === 0) {
+    return [];
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.storage
+    .from(PROOF_PHOTO_BUCKET)
+    .createSignedUrls(paths, 60 * 60);
+
+  if (error || !data) {
+    return paths.map(() => null);
+  }
+
+  return data.map((item) => item.signedUrl ?? null);
+}
+
+async function getRecentActivityLogs(groupId: string, currentProfileId: string) {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("activity_logs")
     .select(
-      "id, weekly_goal_id, group_id, user_id, amount, activity_timestamp, note, proof_photo_path, created_at, profiles!inner(id, display_name), weekly_goals!inner(id, title, category, metric_type, metric_unit)"
+      "id, weekly_goal_id, group_id, user_id, amount, activity_timestamp, ended_at, note, proof_photo_path, created_at, profiles!inner(id, display_name), weekly_goals!inner(id, title, category, metric_type, metric_unit)"
     )
     .eq("group_id", groupId)
     .order("activity_timestamp", { ascending: false })
-    .limit(limit);
+    .limit(LOG_ACTIVITY_RECENT_LIMIT);
 
   if (error) {
     throw error;

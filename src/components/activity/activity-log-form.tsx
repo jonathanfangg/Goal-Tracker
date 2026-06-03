@@ -1,6 +1,7 @@
 import { ACCEPTED_PROOF_PHOTO_TYPES } from "@/lib/activity/constants";
 import { getDefaultActivityTimestamp } from "@/lib/activity/rules";
 import { FormSubmitButton } from "@/components/form-submit-button";
+import { RequiredMark } from "@/components/ui/required-mark";
 import { createActivityLogAction } from "@/server/activity-log-actions";
 import type { LoggableGoal } from "@/server/activity-logs";
 
@@ -32,7 +33,10 @@ export function ActivityLogForm({ goals, submissionId }: ActivityLogFormProps) {
       <input name="submissionId" type="hidden" value={submissionId} />
 
       <label className="block space-y-2">
-        <span className="text-sm font-medium text-violet-900">Goal</span>
+        <span className="text-sm font-medium text-violet-900">
+          Goal
+          <RequiredMark />
+        </span>
         <select
           className="w-full rounded-md border border-violet-400 bg-violet-200/60 px-3 py-2 text-base outline-none transition focus:border-violet-800 focus:ring-2 focus:ring-violet-800/15"
           name="weeklyGoalId"
@@ -48,7 +52,10 @@ export function ActivityLogForm({ goals, submissionId }: ActivityLogFormProps) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block space-y-2">
-          <span className="text-sm font-medium text-violet-900">Amount</span>
+          <span className="text-sm font-medium text-violet-900">
+            Amount
+            <RequiredMark />
+          </span>
           <input
             className="w-full rounded-md border border-violet-400 bg-violet-200/60 px-3 py-2 text-base outline-none transition placeholder:text-violet-500 focus:border-violet-800 focus:ring-2 focus:ring-violet-800/15"
             min="0.01"
@@ -61,7 +68,8 @@ export function ActivityLogForm({ goals, submissionId }: ActivityLogFormProps) {
 
         <label className="block space-y-2">
           <span className="text-sm font-medium text-violet-900">
-            Activity time
+            Start time
+            <RequiredMark />
           </span>
           <input
             className="w-full rounded-md border border-violet-400 bg-violet-200/60 px-3 py-2 text-base outline-none transition focus:border-violet-800 focus:ring-2 focus:ring-violet-800/15"
@@ -71,10 +79,27 @@ export function ActivityLogForm({ goals, submissionId }: ActivityLogFormProps) {
             type="datetime-local"
           />
         </label>
+
+        <label className="block space-y-2">
+          <span className="text-sm font-medium text-violet-900">
+            End time
+            <RequiredMark />
+          </span>
+          <input
+            className="w-full rounded-md border border-violet-400 bg-violet-200/60 px-3 py-2 text-base outline-none transition focus:border-violet-800 focus:ring-2 focus:ring-violet-800/15"
+            defaultValue={getDefaultActivityTimestamp()}
+            name="endTimestamp"
+            required
+            type="datetime-local"
+          />
+        </label>
       </div>
 
       <label className="block space-y-2">
-        <span className="text-sm font-medium text-violet-900">Proof photo</span>
+        <span className="text-sm font-medium text-violet-900">
+          Proof photo
+          <RequiredMark />
+        </span>
         <input
           accept={ACCEPTED_PROOF_PHOTO_TYPES.join(",")}
           className="w-full rounded-md border border-violet-400 bg-violet-200/60 px-3 py-2 text-base file:mr-3 file:rounded-md file:border-0 file:bg-violet-800 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-violet-50"

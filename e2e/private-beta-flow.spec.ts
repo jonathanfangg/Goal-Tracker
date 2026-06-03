@@ -60,7 +60,7 @@ function isGoalCreationWindowOpen(date = new Date()) {
 }
 
 test.describe("private beta core flow", () => {
-  test("logs in, creates a goal, logs photo proof, verifies dashboard/feed/recap, and logs out", async ({
+  test("logs in, creates a goal, logs photo proof, verifies dashboard/recap, and logs out", async ({
     page
   }) => {
     test.skip(
@@ -120,12 +120,6 @@ test.describe("private beta core flow", () => {
     ).toBeVisible();
     await expect(page.getByText(goalTitle)).toBeVisible();
     await expect(page.getByText("1 / 1 pages")).toBeVisible();
-
-    await page.goto("/feed");
-    await expect(
-      page.getByRole("heading", { name: "Activity Feed" })
-    ).toBeVisible();
-    await expect(page.getByText(goalTitle).first()).toBeVisible();
 
     await page.goto("/recap");
     await expect(

@@ -1,5 +1,8 @@
+import { ProofPhoto } from "@/components/activity/proof-photo";
 import { FormSubmitButton } from "@/components/form-submit-button";
-import { formatAmount } from "@/lib/format";
+import { ShowMoreList } from "@/components/ui/show-more-list";
+import { formatDurationSuffix } from "@/lib/activity/duration";
+import { formatAmount, formatDateTime } from "@/lib/format";
 import { deleteActivityLogAction } from "@/server/activity-log-actions";
 import type { ActivityLog } from "@/server/activity-logs";
 
@@ -7,11 +10,6 @@ type ActivityLogListProps = {
   logs: ActivityLog[];
   showOwnerActions?: boolean;
 };
-
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeStyle: "short"
-});
 
 export function ActivityLogList({
   logs,
@@ -31,27 +29,17 @@ export function ActivityLogList({
   }
 
   return (
-    <section className="space-y-3">
+    <ShowMoreList className="space-y-3" initialCount={8} label="activities">
       {logs.map((log) => (
         <article
           className="rounded-lg border border-violet-400 bg-violet-100/95 p-4 shadow-sm"
           key={log.id}
         >
           <div className="grid gap-4 sm:grid-cols-[144px_1fr]">
-            <div className="aspect-square overflow-hidden rounded-md bg-violet-200">
-              {log.proofPhotoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  alt={`Proof for ${log.goalTitle}`}
-                  className="h-full w-full object-cover"
-                  src={log.proofPhotoUrl}
-                />
-              ) : (
-                <div className="flex h-full items-center justify-center px-3 text-center text-sm font-medium text-violet-900">
-                  Proof unavailable
-                </div>
-              )}
-            </div>
+            <ProofPhoto
+              alt={`Proof for ${log.goalTitle}`}
+              url={log.proofPhotoUrl}
+            />
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
@@ -68,7 +56,8 @@ export function ActivityLogList({
                 {log.goalTitle}
               </h3>
               <p className="mt-1 text-sm text-violet-900">
-                {dateFormatter.format(new Date(log.activityTimestamp))}
+                {formatDateTime(log.activityTimestamp)}
+                {formatDurationSuffix(log.durationMinutes)}
               </p>
               {log.note ? (
                 <p className="mt-3 text-sm text-violet-900">{log.note}</p>
@@ -89,6 +78,6 @@ export function ActivityLogList({
           </div>
         </article>
       ))}
-    </section>
+    </ShowMoreList>
   );
 }

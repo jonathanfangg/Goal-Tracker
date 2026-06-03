@@ -1,3 +1,4 @@
+import { RequiredMark } from "@/components/ui/required-mark";
 import {
   GOAL_CATEGORIES,
   GOAL_METRIC_TYPES,
@@ -55,7 +56,10 @@ export function GoalForm({
       {goal ? <input name="goalId" type="hidden" value={goal.id} /> : null}
 
       <label className="block space-y-2">
-        <span className="text-sm font-medium text-violet-900">Title</span>
+        <span className="text-sm font-medium text-violet-900">
+          Title
+          <RequiredMark />
+        </span>
         <input
           className="w-full rounded-md border border-violet-400 bg-violet-200/60 px-3 py-2 text-base outline-none transition placeholder:text-violet-500 focus:border-violet-800 focus:ring-2 focus:ring-violet-800/15"
           defaultValue={goal?.title}
@@ -67,7 +71,10 @@ export function GoalForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block space-y-2">
-          <span className="text-sm font-medium text-violet-900">Category</span>
+          <span className="text-sm font-medium text-violet-900">
+            Category
+            <RequiredMark />
+          </span>
           <select
             className="w-full rounded-md border border-violet-400 bg-violet-200/60 px-3 py-2 text-base outline-none transition focus:border-violet-800 focus:ring-2 focus:ring-violet-800/15"
             defaultValue={categoryValue}
@@ -98,7 +105,10 @@ export function GoalForm({
 
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="block space-y-2">
-          <span className="text-sm font-medium text-violet-900">Metric</span>
+          <span className="text-sm font-medium text-violet-900">
+            Metric
+            <RequiredMark />
+          </span>
           <select
             className="w-full rounded-md border border-violet-400 bg-violet-200/60 px-3 py-2 text-base outline-none transition focus:border-violet-800 focus:ring-2 focus:ring-violet-800/15"
             defaultValue={metricTypeValue}
@@ -127,7 +137,10 @@ export function GoalForm({
         </label>
 
         <label className="block space-y-2">
-          <span className="text-sm font-medium text-violet-900">Target</span>
+          <span className="text-sm font-medium text-violet-900">
+            Target
+            <RequiredMark />
+          </span>
           <input
             className="w-full rounded-md border border-violet-400 bg-violet-200/60 px-3 py-2 text-base outline-none transition placeholder:text-violet-500 focus:border-violet-800 focus:ring-2 focus:ring-violet-800/15"
             defaultValue={goal?.targetAmount}
@@ -142,7 +155,10 @@ export function GoalForm({
 
       <label className="block space-y-2">
         <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm font-medium text-violet-900">
-          <span>Week start</span>
+          <span>
+            Week start
+            <RequiredMark />
+          </span>
           <span className="text-xs font-semibold text-violet-700">
             (Monday of the goal week)
           </span>
