@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 
 import { Lightbox } from "@/components/ui/lightbox";
-import { formatAmount } from "@/lib/format";
+import { formatAmount, formatDateTime } from "@/lib/format";
 import type { DashboardActivity } from "@/server/dashboard";
 
 type ActivityViewerProps = {
@@ -9,11 +9,6 @@ type ActivityViewerProps = {
   children: ReactNode;
   triggerClassName?: string;
 };
-
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeStyle: "short"
-});
 
 // Wraps a trigger (text row or thumbnail) and opens the activity's proof
 // photo plus its details in a Lightbox.
@@ -52,7 +47,7 @@ export function ActivityViewer({
           </h3>
           <p className="text-sm text-violet-900">toward {activity.goalTitle}</p>
           <p className="text-sm text-violet-800">
-            {dateFormatter.format(new Date(activity.timestamp))}
+            {formatDateTime(activity.timestamp)}
           </p>
           {activity.note ? (
             <p className="mt-2 text-sm text-violet-900">{activity.note}</p>

@@ -229,11 +229,7 @@ export async function getSignedProofPhotoUrls(
   return data.map((item) => item.signedUrl ?? null);
 }
 
-async function getRecentActivityLogs(
-  groupId: string,
-  currentProfileId: string,
-  limit = LOG_ACTIVITY_RECENT_LIMIT
-) {
+async function getRecentActivityLogs(groupId: string, currentProfileId: string) {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("activity_logs")
@@ -242,7 +238,7 @@ async function getRecentActivityLogs(
     )
     .eq("group_id", groupId)
     .order("activity_timestamp", { ascending: false })
-    .limit(limit);
+    .limit(LOG_ACTIVITY_RECENT_LIMIT);
 
   if (error) {
     throw error;

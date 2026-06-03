@@ -1,7 +1,7 @@
 import { ProofPhoto } from "@/components/activity/proof-photo";
 import { FormSubmitButton } from "@/components/form-submit-button";
 import { ShowMoreList } from "@/components/ui/show-more-list";
-import { formatAmount } from "@/lib/format";
+import { formatAmount, formatDateTime } from "@/lib/format";
 import { deleteActivityLogAction } from "@/server/activity-log-actions";
 import type { ActivityLog } from "@/server/activity-logs";
 
@@ -9,11 +9,6 @@ type ActivityLogListProps = {
   logs: ActivityLog[];
   showOwnerActions?: boolean;
 };
-
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeStyle: "short"
-});
 
 export function ActivityLogList({
   logs,
@@ -60,7 +55,7 @@ export function ActivityLogList({
                 {log.goalTitle}
               </h3>
               <p className="mt-1 text-sm text-violet-900">
-                {dateFormatter.format(new Date(log.activityTimestamp))}
+                {formatDateTime(log.activityTimestamp)}
               </p>
               {log.note ? (
                 <p className="mt-3 text-sm text-violet-900">{log.note}</p>

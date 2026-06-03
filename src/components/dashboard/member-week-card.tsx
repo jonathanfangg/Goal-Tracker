@@ -1,16 +1,11 @@
 import { ActivityViewer } from "@/components/activity/activity-viewer";
 import { GoalStatusBadge } from "@/components/goals/goal-status-badge";
-import { formatAmount, formatPercentage } from "@/lib/format";
+import { formatAmount, formatDateTime, formatPercentage } from "@/lib/format";
 import type { DashboardMember } from "@/server/dashboard";
 
 type MemberWeekCardProps = {
   member: DashboardMember;
 };
-
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeStyle: "short"
-});
 
 export function MemberWeekCard({ member }: MemberWeekCardProps) {
   return (
@@ -26,7 +21,7 @@ export function MemberWeekCard({ member }: MemberWeekCardProps) {
         </h3>
         <p className="text-xs font-medium text-violet-800">
           {member.lastActivityAt
-            ? `Last active ${dateFormatter.format(new Date(member.lastActivityAt))}`
+            ? `Last active ${formatDateTime(member.lastActivityAt)}`
             : "No activity yet"}
         </p>
       </div>
