@@ -61,12 +61,23 @@ export function ActivityLogForm({ goals, submissionId }: ActivityLogFormProps) {
 
         <label className="block space-y-2">
           <span className="text-sm font-medium text-violet-900">
-            Activity time
+            Start time
           </span>
           <input
             className="w-full rounded-md border border-violet-400 bg-violet-200/60 px-3 py-2 text-base outline-none transition focus:border-violet-800 focus:ring-2 focus:ring-violet-800/15"
             defaultValue={getDefaultActivityTimestamp()}
             name="activityTimestamp"
+            required
+            type="datetime-local"
+          />
+        </label>
+
+        <label className="block space-y-2">
+          <span className="text-sm font-medium text-violet-900">End time</span>
+          <input
+            className="w-full rounded-md border border-violet-400 bg-violet-200/60 px-3 py-2 text-base outline-none transition focus:border-violet-800 focus:ring-2 focus:ring-violet-800/15"
+            defaultValue={getDefaultActivityTimestamp()}
+            name="endTimestamp"
             required
             type="datetime-local"
           />
