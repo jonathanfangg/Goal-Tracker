@@ -3,6 +3,5 @@ export const primaryNavigation = [
   { href: "/log-activity", label: "Log Activity" },
   { href: "/goals", label: "Goals" },
   { href: "/feed", label: "Feed" },
-  { href: "/recap", label: "Recap" },
-  { href: "/account", label: "Account" }
+  { href: "/recap", label: "Recap" }
 ] as const;
