@@ -30,3 +30,11 @@ export function formatDuration(minutes: number): string | null {
 
   return parts.join(" ");
 }
+
+// " · 3 hrs 45 min" for appending after a timestamp, or "" for a zero-length
+// span so the separator is omitted too.
+export function formatDurationSuffix(minutes: number): string {
+  const formatted = formatDuration(minutes);
+
+  return formatted ? ` · ${formatted}` : "";
+}

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDuration, getDurationMinutes } from "@/lib/activity/duration";
+import {
+  formatDuration,
+  formatDurationSuffix,
+  getDurationMinutes
+} from "@/lib/activity/duration";
 
 describe("getDurationMinutes", () => {
   it("returns the whole-minute span between start and end", () => {
@@ -37,5 +41,15 @@ describe("formatDuration", () => {
   it("returns null for a zero-length span", () => {
     expect(formatDuration(0)).toBeNull();
     expect(formatDuration(-5)).toBeNull();
+  });
+});
+
+describe("formatDurationSuffix", () => {
+  it("prefixes a separator for a non-zero span", () => {
+    expect(formatDurationSuffix(225)).toBe(" · 3 hrs 45 min");
+  });
+
+  it("returns an empty string for a zero-length span", () => {
+    expect(formatDurationSuffix(0)).toBe("");
   });
 });
