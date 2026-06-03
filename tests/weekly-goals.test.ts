@@ -61,6 +61,20 @@ describe("weekly goal mapping", () => {
     });
   });
 
+  it("embeds progress and status computed from the logged amount", () => {
+    const goal = toWeeklyGoal(
+      weeklyGoalRow,
+      "profile-id",
+      30,
+      new Date("2026-06-04T16:00:00.000Z")
+    );
+
+    expect(goal.progress).toMatchObject({
+      progressPercentage: 25,
+      status: "behind"
+    });
+  });
+
   it("does not mark other members' goals as editable", () => {
     expect(
       toWeeklyGoal(

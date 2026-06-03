@@ -2,6 +2,7 @@ import {
   type GoalMetricType,
   type GoalFormFields
 } from "@/lib/goals/constants";
+import { type GoalProgress, calculateGoalProgress } from "@/lib/goals/progress";
 import {
   getCurrentWeekStartDate,
   getGoalDisplayUnit,
@@ -49,6 +50,7 @@ export type WeeklyGoal = {
   metricType: GoalMetricType;
   metricUnit: string | null;
   ownerName: string;
+  progress: GoalProgress;
   targetAmount: number;
   title: string;
   updatedAt: string;
@@ -87,6 +89,7 @@ export function toWeeklyGoal(
   now = new Date()
 ): WeeklyGoal {
   const profile = normalizeProfileRow(row.profiles);
+  const targetAmount = Number(row.target_amount);
 
   return {
     category: row.category,
@@ -103,7 +106,13 @@ export function toWeeklyGoal(
     metricType: row.metric_type,
     metricUnit: row.metric_unit,
     ownerName: profile?.display_name ?? "Group member",
-    targetAmount: Number(row.target_amount),
+    progress: calculateGoalProgress({
+      loggedAmount,
+      now,
+      targetAmount,
+      weekStartDate: row.week_start_date
+    }),
+    targetAmount,
     title: row.title,
     updatedAt: row.updated_at,
     userId: row.user_id,

@@ -138,6 +138,38 @@ export function getCurrentWeekStartDate(now = new Date()) {
   return normalizeWeekStartDate(formatDateOnly(date))!;
 }
 
+export function getWeekRange(weekStartDate: string) {
+  const parsed = parseDateOnly(weekStartDate);
+
+  if (!parsed) {
+    return null;
+  }
+
+  const start = zonedDateTimeToUtc({
+    day: parsed.getUTCDate(),
+    hour: 0,
+    minute: 0,
+    month: parsed.getUTCMonth() + 1,
+    second: 0,
+    year: parsed.getUTCFullYear()
+  });
+
+  const endDate = new Date(parsed);
+
+  endDate.setUTCDate(endDate.getUTCDate() + 7);
+
+  const end = zonedDateTimeToUtc({
+    day: endDate.getUTCDate(),
+    hour: 0,
+    minute: 0,
+    month: endDate.getUTCMonth() + 1,
+    second: 0,
+    year: endDate.getUTCFullYear()
+  });
+
+  return { end, start };
+}
+
 export function getGoalEditDeadline(weekStartDate: string) {
   const parsed = parseDateOnly(weekStartDate);
 
