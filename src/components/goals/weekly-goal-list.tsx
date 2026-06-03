@@ -1,5 +1,6 @@
 import { GoalForm } from "@/components/goals/goal-form";
-import type { GoalStatus } from "@/lib/goals/progress";
+import { GoalStatusBadge } from "@/components/goals/goal-status-badge";
+import { formatAmount, formatPercentage } from "@/lib/format";
 import { updateWeeklyGoalAction } from "@/server/weekly-goal-actions";
 import type { WeeklyGoal } from "@/server/weekly-goals";
 
@@ -7,29 +8,6 @@ type WeeklyGoalListProps = {
   goals: WeeklyGoal[];
   weekStartDate: string;
 };
-
-const amountFormatter = new Intl.NumberFormat("en-US", {
-  maximumFractionDigits: 2,
-  minimumFractionDigits: 0
-});
-
-// Status is communicated with text and shape, never color alone.
-const STATUS_BADGE_STYLES: Record<GoalStatus, string> = {
-  ahead: "bg-emerald-200 text-emerald-950",
-  behind: "bg-amber-200 text-amber-950",
-  completed: "bg-emerald-300 text-emerald-950",
-  missed: "bg-rose-200 text-rose-950",
-  not_started: "bg-violet-200 text-violet-950",
-  on_track: "bg-sky-200 text-sky-950"
-};
-
-function formatAmount(value: number) {
-  return amountFormatter.format(value);
-}
-
-function formatPercentage(value: number) {
-  return `${Math.round(value)}%`;
-}
 
 export function WeeklyGoalList({ goals, weekStartDate }: WeeklyGoalListProps) {
   if (goals.length === 0) {
@@ -71,11 +49,11 @@ export function WeeklyGoalList({ goals, weekStartDate }: WeeklyGoalListProps) {
                 </p>
               ) : null}
             </div>
-            <span
-              className={`shrink-0 rounded-md px-3 py-1 text-sm font-semibold ${STATUS_BADGE_STYLES[goal.progress.status]}`}
-            >
-              {goal.progress.statusLabel}
-            </span>
+            <GoalStatusBadge
+              className="shrink-0"
+              label={goal.progress.statusLabel}
+              status={goal.progress.status}
+            />
           </div>
 
           <div className="mt-4">

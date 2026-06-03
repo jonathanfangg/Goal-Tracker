@@ -1,9 +1,10 @@
+import { GroupDashboard } from "@/components/dashboard/group-dashboard";
 import { GroupAccessPending } from "@/components/group-access-pending";
-import { WeeklyGoalsSummary } from "@/components/goals/weekly-goals-summary";
-import { getWeeklyGoalsForWeek } from "@/server/weekly-goals";
+import { getGroupDashboard } from "@/server/dashboard";
 
 export default async function HomePage() {
-  const { goals, groupAccess, weekStartDate } = await getWeeklyGoalsForWeek();
+  const { groupAccess, members, recentActivity, weekStartDate } =
+    await getGroupDashboard();
 
   if (groupAccess.status === "pending") {
     return <GroupAccessPending />;
@@ -19,11 +20,15 @@ export default async function HomePage() {
           Group Dashboard
         </h1>
         <p className="max-w-2xl text-violet-900">
-          A mobile-first shell for weekly goals, proof-backed activity, and
-          private group progress.
+          Each member&apos;s weekly goals, progress, status, and most recent
+          proof-backed activity at a glance.
         </p>
       </section>
-      <WeeklyGoalsSummary goals={goals} weekStartDate={weekStartDate} />
+      <GroupDashboard
+        members={members}
+        recentActivity={recentActivity}
+        weekStartDate={weekStartDate}
+      />
     </div>
   );
 }

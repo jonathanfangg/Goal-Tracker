@@ -1,0 +1,12 @@
+const amountFormatter = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 2,
+  minimumFractionDigits: 0
+});
+
+export function formatAmount(value: number) {
+  return amountFormatter.format(value);
+}
+
+export function formatPercentage(value: number) {
+  return `${Math.round(value)}%`;
+}

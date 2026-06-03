@@ -1,4 +1,5 @@
 import { FormSubmitButton } from "@/components/form-submit-button";
+import { formatAmount } from "@/lib/format";
 import { deleteActivityLogAction } from "@/server/activity-log-actions";
 import type { ActivityLog } from "@/server/activity-logs";
 
@@ -6,19 +7,10 @@ type ActivityLogListProps = {
   logs: ActivityLog[];
 };
 
-const amountFormatter = new Intl.NumberFormat("en-US", {
-  maximumFractionDigits: 2,
-  minimumFractionDigits: 0
-});
-
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   timeStyle: "short"
 });
-
-function formatAmount(value: number) {
-  return amountFormatter.format(value);
-}
 
 export function ActivityLogList({ logs }: ActivityLogListProps) {
   if (logs.length === 0) {
