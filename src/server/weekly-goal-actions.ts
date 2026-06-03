@@ -3,7 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { parseGoalFormData, isGoalEditable } from "@/lib/goals/rules";
+import { PROOF_PHOTO_BUCKET } from "@/lib/activity/constants";
+import {
+  isGoalCreationAllowed,
+  isGoalDeletable,
+  isGoalEditable,
+  parseGoalFormData
+} from "@/lib/goals/rules";
 import { getApprovedGroupAccess } from "@/server/group-access";
 import { recordAppEvent } from "@/server/instrumentation";
 import { createSupabaseServerClient } from "@/server/supabase";
@@ -52,19 +58,51 @@ function parseGoalOrRedirect(formData: FormData) {
     goalsRedirect(null, "error", parsed.error);
   }
 
-  if (!isGoalEditable(parsed.fields.weekStartDate)) {
-    goalsRedirect(
-      parsed.fields.weekStartDate,
-      "error",
-      "Goals are locked for that week."
-    );
+  return parsed.fields;
+}
+
+async function getOwnedGoalOrRedirect({
+  goalId,
+  groupId,
+  profileId,
+  redirectWeekStartDate
+}: {
+  goalId: string;
+  groupId: string;
+  profileId: string;
+  redirectWeekStartDate: string | null;
+}) {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("weekly_goals")
+    .select("id, created_at, week_start_date")
+    .eq("id", goalId)
+    .eq("group_id", groupId)
+    .eq("user_id", profileId)
+    .maybeSingle<{ created_at: string; id: string; week_start_date: string }>();
+
+  if (error) {
+    goalsRedirect(redirectWeekStartDate, "error", error.message);
   }
 
-  return parsed.fields;
+  if (!data) {
+    goalsRedirect(redirectWeekStartDate, "error", "Goal could not be found.");
+  }
+
+  return data;
 }
 
 export async function createWeeklyGoalAction(formData: FormData) {
   const fields = parseGoalOrRedirect(formData);
+
+  if (!isGoalCreationAllowed(fields.weekStartDate)) {
+    goalsRedirect(
+      fields.weekStartDate,
+      "error",
+      "Goals can only be created through Thursday of that week."
+    );
+  }
+
   const groupAccess = await getApprovedAccessOrRedirect(fields.weekStartDate);
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
@@ -98,6 +136,22 @@ export async function updateWeeklyGoalAction(formData: FormData) {
   }
 
   const groupAccess = await getApprovedAccessOrRedirect(fields.weekStartDate);
+  const existingGoal = await getOwnedGoalOrRedirect({
+    goalId,
+    groupId: groupAccess.group.id,
+    profileId: groupAccess.profile.id,
+    redirectWeekStartDate: fields.weekStartDate
+  });
+
+  if (
+    !isGoalEditable({
+      createdAt: existingGoal.created_at,
+      weekStartDate: existingGoal.week_start_date
+    })
+  ) {
+    goalsRedirect(fields.weekStartDate, "error", "Goal editing is locked.");
+  }
+
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("weekly_goals")
@@ -118,4 +172,72 @@ export async function updateWeeklyGoalAction(formData: FormData) {
 
   revalidatePath("/goals");
   goalsRedirect(fields.weekStartDate, "success", "Goal updated.");
+}
+
+export async function deleteWeeklyGoalAction(formData: FormData) {
+  const goalId = readGoalId(formData);
+  const weekStartDateValue = formData.get("weekStartDate");
+  const weekStartDate =
+    typeof weekStartDateValue === "string" ? weekStartDateValue : null;
+
+  if (!goalId) {
+    goalsRedirect(weekStartDate, "error", "Goal ID is missing.");
+  }
+
+  if (!weekStartDate) {
+    goalsRedirect(null, "error", "Week start date is missing.");
+  }
+
+  const groupAccess = await getApprovedAccessOrRedirect(weekStartDate);
+  const existingGoal = await getOwnedGoalOrRedirect({
+    goalId,
+    groupId: groupAccess.group.id,
+    profileId: groupAccess.profile.id,
+    redirectWeekStartDate: weekStartDate
+  });
+
+  if (
+    !isGoalDeletable({
+      createdAt: existingGoal.created_at,
+      weekStartDate: existingGoal.week_start_date
+    })
+  ) {
+    goalsRedirect(weekStartDate, "error", "Goal deletion is locked.");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data: activityLogs, error: activityError } = await supabase
+    .from("activity_logs")
+    .select("proof_photo_path")
+    .eq("weekly_goal_id", goalId)
+    .eq("user_id", groupAccess.profile.id);
+
+  if (activityError) {
+    goalsRedirect(weekStartDate, "error", activityError.message);
+  }
+
+  const { error: deleteError } = await supabase
+    .from("weekly_goals")
+    .delete()
+    .eq("id", goalId)
+    .eq("group_id", groupAccess.group.id)
+    .eq("user_id", groupAccess.profile.id);
+
+  if (deleteError) {
+    goalsRedirect(weekStartDate, "error", deleteError.message);
+  }
+
+  const proofPhotoPaths = (activityLogs as { proof_photo_path: string }[]).map(
+    (log) => log.proof_photo_path
+  );
+
+  if (proofPhotoPaths.length > 0) {
+    await supabase.storage.from(PROOF_PHOTO_BUCKET).remove(proofPhotoPaths);
+  }
+
+  revalidatePath("/");
+  revalidatePath("/goals");
+  revalidatePath("/log-activity");
+  revalidatePath("/feed");
+  goalsRedirect(weekStartDate, "success", "Goal deleted.");
 }

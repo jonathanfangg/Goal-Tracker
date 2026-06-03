@@ -141,7 +141,12 @@ export function GoalForm({
       </div>
 
       <label className="block space-y-2">
-        <span className="text-sm font-medium text-violet-900">Week start</span>
+        <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm font-medium text-violet-900">
+          <span>Week start</span>
+          <span className="text-xs font-semibold text-violet-700">
+            (Monday of the goal week)
+          </span>
+        </span>
         <input
           className="w-full rounded-md border border-violet-400 bg-violet-200/60 px-3 py-2 text-base outline-none transition focus:border-violet-800 focus:ring-2 focus:ring-violet-800/15"
           defaultValue={goal?.weekStartDate ?? weekStartDate}

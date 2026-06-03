@@ -1,11 +1,8 @@
 export const GOAL_CATEGORIES = [
   "Reading",
-  "Running",
   "LeetCode",
-  "Studying",
-  "MCAT",
-  "Fitness",
-  "Coding",
+  "Running",
+  "Lifting",
   "Other"
 ] as const;
 
