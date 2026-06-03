@@ -128,6 +128,7 @@ export function toActivityLog(
 export function buildActivityLogMutation({
   activityTimestamp,
   amount,
+  endTimestamp,
   groupId,
   note,
   profileId,
@@ -136,6 +137,7 @@ export function buildActivityLogMutation({
 }: {
   activityTimestamp: string;
   amount: number;
+  endTimestamp: string;
   groupId: string;
   note: string | null;
   profileId: string;
@@ -145,6 +147,7 @@ export function buildActivityLogMutation({
   return {
     activity_timestamp: activityTimestamp,
     amount,
+    ended_at: endTimestamp,
     group_id: groupId,
     note,
     proof_photo_path: proofPhotoPath,

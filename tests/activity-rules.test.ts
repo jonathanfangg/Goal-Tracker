@@ -19,6 +19,7 @@ function buildFormData(overrides: Partial<Record<string, string | File>> = {}) {
   const formData = new FormData();
 
   formData.set("activityTimestamp", "2026-06-03T12:30");
+  formData.set("endTimestamp", "2026-06-03T14:00");
   formData.set("amount", "2.5");
   formData.set("note", "Morning session");
   formData.set("proofPhoto", buildFile());
@@ -42,11 +43,26 @@ describe("activity logging rules", () => {
       fields: {
         activityTimestamp: "2026-06-03T16:30:00.000Z",
         amount: 2.5,
+        endTimestamp: "2026-06-03T18:00:00.000Z",
         note: "Morning session",
         submissionId,
         weeklyGoalId: "goal-id"
       },
       ok: true
+    });
+  });
+
+  it("rejects an end time before the start time", () => {
+    const result = parseActivityLogFormData(
+      buildFormData({
+        activityTimestamp: "2026-06-03T12:30",
+        endTimestamp: "2026-06-03T11:00"
+      })
+    );
+
+    expect(result).toEqual({
+      error: "End time must be at or after the start time.",
+      ok: false
     });
   });
 

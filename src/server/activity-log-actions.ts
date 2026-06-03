@@ -124,6 +124,7 @@ export async function createActivityLogAction(formData: FormData) {
       buildActivityLogMutation({
         activityTimestamp: parsed.fields.activityTimestamp,
         amount: parsed.fields.amount,
+        endTimestamp: parsed.fields.endTimestamp,
         groupId: groupAccess.group.id,
         note: parsed.fields.note,
         profileId: groupAccess.profile.id,

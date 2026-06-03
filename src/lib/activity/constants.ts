@@ -12,6 +12,7 @@ export const ACCEPTED_PROOF_PHOTO_TYPES = [
 export type ActivityLogFormFields = {
   activityTimestamp: string;
   amount: number;
+  endTimestamp: string;
   note: string | null;
   proofPhoto: File;
   submissionId: string;
