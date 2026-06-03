@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { AuthMessage } from "@/components/auth-message";
+import { RequiredMark } from "@/components/ui/required-mark";
 
 type AuthFormProps = {
   action: (formData: FormData) => Promise<void>;
@@ -35,6 +36,7 @@ export function AuthForm({ action, error, mode, success }: AuthFormProps) {
           <label className="block space-y-2">
             <span className="text-sm font-medium text-violet-900">
               Display name
+              <RequiredMark />
             </span>
             <input
               autoComplete="name"
@@ -47,7 +49,10 @@ export function AuthForm({ action, error, mode, success }: AuthFormProps) {
         ) : null}
 
         <label className="block space-y-2">
-          <span className="text-sm font-medium text-violet-900">Email</span>
+          <span className="text-sm font-medium text-violet-900">
+            Email
+            <RequiredMark />
+          </span>
           <input
             autoComplete="email"
             className="w-full rounded-md border border-violet-400 bg-violet-200/60 px-3 py-2 text-base outline-none transition placeholder:text-violet-500 focus:border-violet-800 focus:ring-2 focus:ring-violet-800/15"
@@ -58,7 +63,10 @@ export function AuthForm({ action, error, mode, success }: AuthFormProps) {
         </label>
 
         <label className="block space-y-2">
-          <span className="text-sm font-medium text-violet-900">Password</span>
+          <span className="text-sm font-medium text-violet-900">
+            Password
+            <RequiredMark />
+          </span>
           <input
             autoComplete={isSignUp ? "new-password" : "current-password"}
             className="w-full rounded-md border border-violet-400 bg-violet-200/60 px-3 py-2 text-base outline-none transition placeholder:text-violet-500 focus:border-violet-800 focus:ring-2 focus:ring-violet-800/15"
