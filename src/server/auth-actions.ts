@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { parseLoginFormData, parseSignUpFormData } from "@/lib/auth/validation";
+import { ensureUserProfile } from "@/server/profiles";
 import { createSupabaseServerClient } from "@/server/supabase";
 
 function authRedirect(
@@ -26,10 +27,17 @@ export async function loginAction(formData: FormData) {
   }
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.fields);
+  const {
+    data: { user },
+    error
+  } = await supabase.auth.signInWithPassword(parsed.fields);
 
   if (error) {
     authRedirect("/login", "error", error.message);
+  }
+
+  if (user) {
+    await ensureUserProfile(supabase, user);
   }
 
   redirect("/");

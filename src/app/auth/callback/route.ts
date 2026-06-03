@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { ensureUserProfile } from "@/server/profiles";
 import { createSupabaseServerClient } from "@/server/supabase";
 
 export async function GET(request: Request) {
@@ -8,9 +9,16 @@ export async function GET(request: Request) {
 
   if (code) {
     const supabase = await createSupabaseServerClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const {
+      data: { user },
+      error
+    } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
+      if (user) {
+        await ensureUserProfile(supabase, user);
+      }
+
       return NextResponse.redirect(new URL("/", requestUrl.origin));
     }
   }
