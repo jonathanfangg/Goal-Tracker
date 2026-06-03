@@ -205,27 +205,36 @@ describe("Supabase migrations", () => {
     const approvalMigration = readMigration(
       "20260603000800_add_manual_approval_helper.sql"
     );
+    const approvalFixMigration = readMigration(
+      "20260603000900_fix_manual_approval_helper.sql"
+    );
+    const approvalSql = `${approvalMigration}\n${approvalFixMigration}`;
 
-    expect(approvalMigration).toContain(
+    expect(approvalSql).toContain(
       "create or replace function public.approve_user_for_default_group"
     );
-    expect(approvalMigration).toContain("from auth.users");
-    expect(approvalMigration).toContain(
+    expect(approvalSql).toContain("from auth.users");
+    expect(approvalSql).toContain(
       "insert into public.profiles (auth_user_id, display_name, email)"
     );
-    expect(approvalMigration).toContain(
+    expect(approvalSql).toContain(
       "insert into public.group_memberships (group_id, user_id, role, status)"
     );
-    expect(approvalMigration).toContain(
-      "'00000000-0000-4000-8000-000000000001'"
+    expect(approvalSql).toContain("'00000000-0000-4000-8000-000000000001'");
+    expect(approvalSql).toContain("set status = 'approved'");
+    expect(approvalFixMigration).toContain("approved_group_id uuid");
+    expect(approvalFixMigration).toContain(
+      "membership_status public.group_membership_status"
     );
-    expect(approvalMigration).toContain("set status = 'approved'");
-    expect(approvalMigration).toContain(
+    expect(approvalFixMigration).toContain(
+      "on conflict on constraint group_memberships_group_id_user_id_key"
+    );
+    expect(approvalSql).toContain(
       "revoke all on function public.approve_user_for_default_group(text)"
     );
-    expect(approvalMigration).toContain(
+    expect(approvalSql).toContain(
       "grant execute on function public.approve_user_for_default_group(text)"
     );
-    expect(approvalMigration).toContain("to service_role");
+    expect(approvalSql).toContain("to service_role");
   });
 });
