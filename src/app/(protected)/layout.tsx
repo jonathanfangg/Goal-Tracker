@@ -2,12 +2,19 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { primaryNavigation } from "@/lib/navigation";
+import { requireCurrentUser } from "@/server/auth";
+
+export const dynamic = "force-dynamic";
 
 type ProtectedLayoutProps = {
   children: ReactNode;
 };
 
-export default function ProtectedLayout({ children }: ProtectedLayoutProps) {
+export default async function ProtectedLayout({
+  children
+}: ProtectedLayoutProps) {
+  await requireCurrentUser();
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-950">
       <header className="border-b border-slate-200 bg-white">
