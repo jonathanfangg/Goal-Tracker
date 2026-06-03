@@ -41,6 +41,19 @@ export type ApprovedGroupMembershipRow = {
   status: "approved" | "inactive";
 };
 
+export type GroupMember = {
+  name: string;
+  profileId: string;
+};
+
+type GroupMemberRow = {
+  profiles:
+    | Pick<GroupAccessProfile, "display_name" | "id">
+    | Pick<GroupAccessProfile, "display_name" | "id">[]
+    | null;
+  user_id: string;
+};
+
 const pendingGroupAccess: PendingGroupAccess = {
   status: "pending"
 };
@@ -104,4 +117,30 @@ export async function getApprovedGroupAccess(): Promise<GroupAccess> {
   }
 
   return toGroupAccess(data, profile);
+}
+
+export async function getApprovedGroupMembers(
+  groupId: string
+): Promise<GroupMember[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("group_memberships")
+    .select("user_id, profiles!inner(id, display_name)")
+    .eq("group_id", groupId)
+    .eq("status", "approved");
+
+  if (error) {
+    throw error;
+  }
+
+  return (data as GroupMemberRow[]).map((row) => {
+    const profile = Array.isArray(row.profiles)
+      ? row.profiles[0]
+      : row.profiles;
+
+    return {
+      name: profile?.display_name ?? "Group member",
+      profileId: row.user_id
+    };
+  });
 }

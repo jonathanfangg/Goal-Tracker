@@ -170,6 +170,24 @@ export function getWeekRange(weekStartDate: string) {
   return { end, start };
 }
 
+export function getPreviousWeekStartDate(weekStartDate: string) {
+  const parsed = parseDateOnly(weekStartDate);
+
+  if (!parsed) {
+    return null;
+  }
+
+  parsed.setUTCDate(parsed.getUTCDate() - 7);
+
+  return formatDateOnly(parsed);
+}
+
+export function hasWeekEnded(weekStartDate: string, now = new Date()) {
+  const range = getWeekRange(weekStartDate);
+
+  return range ? now.getTime() >= range.end.getTime() : false;
+}
+
 export function getGoalEditDeadline(weekStartDate: string) {
   const parsed = parseDateOnly(weekStartDate);
 

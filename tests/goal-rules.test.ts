@@ -4,6 +4,8 @@ import {
   getCurrentWeekStartDate,
   getGoalDisplayUnit,
   getGoalEditDeadline,
+  getPreviousWeekStartDate,
+  hasWeekEnded,
   isGoalEditable,
   normalizeWeekStartDate,
   parseGoalFormData
@@ -47,6 +49,21 @@ describe("weekly goal rules", () => {
     );
     expect(isGoalEditable("2026-06-01", new Date("2026-06-02T04:00:00Z"))).toBe(
       false
+    );
+  });
+
+  it("steps back one week from a week start date", () => {
+    expect(getPreviousWeekStartDate("2026-06-01")).toBe("2026-05-25");
+    expect(getPreviousWeekStartDate("2026-01-05")).toBe("2025-12-29");
+  });
+
+  it("reports whether a week has ended in Eastern time", () => {
+    // Week of 2026-06-01 ends Mon 2026-06-08 00:00 ET (04:00 UTC).
+    expect(hasWeekEnded("2026-06-01", new Date("2026-06-08T03:59:59Z"))).toBe(
+      false
+    );
+    expect(hasWeekEnded("2026-06-01", new Date("2026-06-08T04:00:00Z"))).toBe(
+      true
     );
   });
 

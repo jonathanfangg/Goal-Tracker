@@ -1,20 +1,13 @@
 import { getGoalDisplayUnit } from "@/lib/goals/rules";
 import {
   type GroupAccess,
-  type GroupAccessProfile
+  getApprovedGroupMembers
 } from "@/server/group-access";
 import { createSupabaseServerClient } from "@/server/supabase";
 import {
   type WeeklyGoal,
   getWeeklyGoalsForWeek
 } from "@/server/weekly-goals";
-
-type MemberProfileRow = Pick<GroupAccessProfile, "display_name" | "id">;
-
-type DashboardMemberRow = {
-  profiles: MemberProfileRow | MemberProfileRow[] | null;
-  user_id: string;
-};
 
 type DashboardActivityGoalRow = {
   metric_type: WeeklyGoal["metricType"];
@@ -163,28 +156,6 @@ export async function getGroupDashboard(): Promise<GroupDashboard> {
     recentActivity,
     weekStartDate
   };
-}
-
-async function getApprovedGroupMembers(groupId: string) {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("group_memberships")
-    .select("user_id, profiles!inner(id, display_name)")
-    .eq("group_id", groupId)
-    .eq("status", "approved");
-
-  if (error) {
-    throw error;
-  }
-
-  return (data as DashboardMemberRow[]).map((row) => {
-    const profile = normalizeJoinedRow(row.profiles);
-
-    return {
-      name: profile?.display_name ?? "Group member",
-      profileId: row.user_id
-    };
-  });
 }
 
 async function getRecentGroupActivity(groupId: string) {
