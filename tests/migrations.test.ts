@@ -200,4 +200,32 @@ describe("Supabase migrations", () => {
     expect(seedMigration).toContain("'Accountability Group'");
     expect(seedMigration).toContain("on conflict (id) do update");
   });
+
+  it("adds a one-call manual approval helper for the default group", () => {
+    const approvalMigration = readMigration(
+      "20260603000800_add_manual_approval_helper.sql"
+    );
+
+    expect(approvalMigration).toContain(
+      "create or replace function public.approve_user_for_default_group"
+    );
+    expect(approvalMigration).toContain("from auth.users");
+    expect(approvalMigration).toContain(
+      "insert into public.profiles (auth_user_id, display_name, email)"
+    );
+    expect(approvalMigration).toContain(
+      "insert into public.group_memberships (group_id, user_id, role, status)"
+    );
+    expect(approvalMigration).toContain(
+      "'00000000-0000-4000-8000-000000000001'"
+    );
+    expect(approvalMigration).toContain("set status = 'approved'");
+    expect(approvalMigration).toContain(
+      "revoke all on function public.approve_user_for_default_group(text)"
+    );
+    expect(approvalMigration).toContain(
+      "grant execute on function public.approve_user_for_default_group(text)"
+    );
+    expect(approvalMigration).toContain("to service_role");
+  });
 });
