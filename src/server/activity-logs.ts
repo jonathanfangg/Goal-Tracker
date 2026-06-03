@@ -76,6 +76,16 @@ export type ActivityLoggingPageData = {
   submissionId: string;
 };
 
+export type ActivityFeedData = {
+  groupAccess: GroupAccess;
+  logs: ActivityLog[];
+};
+
+// The log-activity page shows a short confirmation list; the feed shows a
+// longer recent-activity window for the whole group.
+const LOG_ACTIVITY_RECENT_LIMIT = 12;
+const FEED_RECENT_LIMIT = 30;
+
 function normalizeJoinedRow<TRow>(row: TRow | TRow[] | null) {
   return Array.isArray(row) ? row[0] : row;
 }
@@ -175,6 +185,28 @@ export async function getActivityLoggingPageData(): Promise<ActivityLoggingPageD
   };
 }
 
+export async function getActivityFeedData(): Promise<ActivityFeedData> {
+  const groupAccess = await getApprovedGroupAccess();
+
+  if (groupAccess.status === "pending") {
+    return {
+      groupAccess,
+      logs: []
+    };
+  }
+
+  const logs = await getRecentActivityLogs(
+    groupAccess.group.id,
+    groupAccess.profile.id,
+    FEED_RECENT_LIMIT
+  );
+
+  return {
+    groupAccess,
+    logs
+  };
+}
+
 async function getLoggableGoals(groupId: string, profileId: string) {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
@@ -207,7 +239,8 @@ async function getSignedProofPhotoUrl(path: string) {
 
 async function getRecentActivityLogs(
   groupId: string,
-  currentProfileId: string
+  currentProfileId: string,
+  limit = LOG_ACTIVITY_RECENT_LIMIT
 ) {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
@@ -217,7 +250,7 @@ async function getRecentActivityLogs(
     )
     .eq("group_id", groupId)
     .order("activity_timestamp", { ascending: false })
-    .limit(12);
+    .limit(limit);
 
   if (error) {
     throw error;
