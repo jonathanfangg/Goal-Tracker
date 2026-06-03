@@ -57,7 +57,8 @@ export function WeeklyGoalList({ goals, weekStartDate }: WeeklyGoalListProps) {
               ) : null}
             </div>
             <div className="rounded-md bg-violet-200 px-3 py-2 text-sm font-semibold text-violet-950">
-              0 / {formatAmount(goal.targetAmount)} {goal.displayUnit}
+              {formatAmount(goal.loggedAmount)} /{" "}
+              {formatAmount(goal.targetAmount)} {goal.displayUnit}
             </div>
           </div>
 

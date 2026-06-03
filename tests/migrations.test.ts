@@ -77,6 +77,9 @@ describe("Supabase migrations", () => {
     const goalLockMigration = readMigration(
       "20260603000400_enforce_weekly_goal_create_lock.sql"
     );
+    const activityWeekMigration = readMigration(
+      "20260603000500_enforce_activity_log_week.sql"
+    );
 
     [
       "profiles_insert_own_profile",
@@ -97,6 +100,15 @@ describe("Supabase migrations", () => {
     );
     expect(goalLockMigration).toContain(
       "and public.is_weekly_goal_unlocked(week_start_date)"
+    );
+    expect(activityWeekMigration).toContain(
+      "create or replace function public.is_activity_log_in_goal_week"
+    );
+    expect(activityWeekMigration).toContain(
+      'drop policy if exists "activity_logs_insert_own_goal_logs"'
+    );
+    expect(activityWeekMigration).toContain(
+      "and public.is_activity_log_in_goal_week"
     );
     expect(rlsMigration).not.toContain("activity_logs_update");
     expect(rlsMigration).not.toContain(

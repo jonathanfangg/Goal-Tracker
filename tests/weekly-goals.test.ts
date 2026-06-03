@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ApprovedGroupAccess } from "@/server/group-access";
 import {
   buildWeeklyGoalMutation,
+  sumActivityAmountsByGoal,
   toWeeklyGoal,
   type WeeklyGoalRow
 } from "@/server/weekly-goals";
@@ -47,12 +48,14 @@ describe("weekly goal mapping", () => {
       toWeeklyGoal(
         weeklyGoalRow,
         "profile-id",
+        4,
         new Date("2026-06-02T03:59:59.000Z")
       )
     ).toMatchObject({
       displayUnit: "pages",
       isEditable: true,
       isOwnGoal: true,
+      loggedAmount: 4,
       ownerName: "Jonathan",
       targetAmount: 120
     });
@@ -66,6 +69,7 @@ describe("weekly goal mapping", () => {
           user_id: "other-profile-id"
         },
         "profile-id",
+        0,
         new Date("2026-06-02T03:59:59.000Z")
       ).isEditable
     ).toBe(false);
@@ -76,6 +80,7 @@ describe("weekly goal mapping", () => {
       toWeeklyGoal(
         weeklyGoalRow,
         "profile-id",
+        0,
         new Date("2026-06-02T04:00:00.000Z")
       ).isEditable
     ).toBe(false);
@@ -105,6 +110,28 @@ describe("weekly goal mapping", () => {
       title: "Write application drafts",
       user_id: "profile-id",
       week_start_date: "2026-06-01"
+    });
+  });
+
+  it("sums logged activity by goal", () => {
+    expect(
+      sumActivityAmountsByGoal([
+        {
+          amount: "2.5",
+          weekly_goal_id: "goal-one"
+        },
+        {
+          amount: 1.5,
+          weekly_goal_id: "goal-one"
+        },
+        {
+          amount: "3",
+          weekly_goal_id: "goal-two"
+        }
+      ])
+    ).toEqual({
+      "goal-one": 4,
+      "goal-two": 3
     });
   });
 });
