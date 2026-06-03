@@ -1,5 +1,6 @@
 import { ProofPhoto } from "@/components/activity/proof-photo";
 import { FormSubmitButton } from "@/components/form-submit-button";
+import { ShowMoreList } from "@/components/ui/show-more-list";
 import { formatAmount } from "@/lib/format";
 import { deleteActivityLogAction } from "@/server/activity-log-actions";
 import type { ActivityLog } from "@/server/activity-logs";
@@ -32,7 +33,7 @@ export function ActivityLogList({
   }
 
   return (
-    <section className="space-y-3">
+    <ShowMoreList className="space-y-3" initialCount={8} label="activities">
       {logs.map((log) => (
         <article
           className="rounded-lg border border-violet-400 bg-violet-100/95 p-4 shadow-sm"
@@ -80,6 +81,6 @@ export function ActivityLogList({
           </div>
         </article>
       ))}
-    </section>
+    </ShowMoreList>
   );
 }
