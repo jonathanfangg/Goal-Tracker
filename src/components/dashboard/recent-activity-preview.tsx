@@ -10,7 +10,9 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
   timeStyle: "short"
 });
 
-export function RecentActivityPreview({ activity }: RecentActivityPreviewProps) {
+export function RecentActivityPreview({
+  activity
+}: RecentActivityPreviewProps) {
   return (
     <aside className="rounded-lg border border-violet-400 bg-violet-100/95 p-4 shadow-sm">
       <h2 className="text-lg font-semibold tracking-tight">Recent activity</h2>

@@ -108,10 +108,7 @@ export function calculatePrivateBetaMetrics({
       usersWithGoals.size
     ),
     weeklyActivation: toRatio(usersWithGoals.size, approvedUserIds.length),
-    weekTwoRetention: toRatio(
-      retainedUsers.length,
-      usersWithPreviousGoals.size
-    )
+    weekTwoRetention: toRatio(retainedUsers.length, usersWithPreviousGoals.size)
   };
 }
 
@@ -127,17 +124,13 @@ export async function getPrivateBetaMetrics({
   const previousWeekStartDate =
     getPreviousWeekStartDate(weekStartDate) ?? weekStartDate;
 
-  const [
-    currentWeekGoals,
-    previousWeekGoals,
-    approvedMembers,
-    recapViews
-  ] = await Promise.all([
-    getWeeklyGoalMetricRows(service, groupId, weekStartDate),
-    getWeeklyGoalMetricRows(service, groupId, previousWeekStartDate),
-    getApprovedMemberMetricRows(service, groupId),
-    getRecapViewMetricRows(service, groupId, weekStartDate)
-  ]);
+  const [currentWeekGoals, previousWeekGoals, approvedMembers, recapViews] =
+    await Promise.all([
+      getWeeklyGoalMetricRows(service, groupId, weekStartDate),
+      getWeeklyGoalMetricRows(service, groupId, previousWeekStartDate),
+      getApprovedMemberMetricRows(service, groupId),
+      getRecapViewMetricRows(service, groupId, weekStartDate)
+    ]);
   const activityRows =
     currentWeekGoals.length > 0
       ? await getActivityMetricRows(

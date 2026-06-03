@@ -67,13 +67,17 @@ export function MemberWeekCard({ member }: MemberWeekCardProps) {
                 aria-label={`${goal.title} progress`}
                 aria-valuemax={100}
                 aria-valuemin={0}
-                aria-valuenow={Math.round(goal.progress.cappedProgressPercentage)}
+                aria-valuenow={Math.round(
+                  goal.progress.cappedProgressPercentage
+                )}
                 className="mt-2 h-2 overflow-hidden rounded-full bg-violet-200"
                 role="progressbar"
               >
                 <div
                   className="h-full rounded-full bg-violet-600"
-                  style={{ width: `${goal.progress.cappedProgressPercentage}%` }}
+                  style={{
+                    width: `${goal.progress.cappedProgressPercentage}%`
+                  }}
                 />
               </div>
             </li>

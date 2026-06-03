@@ -70,11 +70,14 @@ export function renderGoalSetupReminderEmail({
     `Set your goals: ${goalsUrl}`
   ].join("\n");
 
-  const html = layout(`Set your goals for the week of ${weekStartDate}`, [
-    `<p>Hi ${escapeHtml(recipientName)},</p>`,
-    `<p>A new week has started in ${escapeHtml(groupName)}. Set your weekly goals so the group can follow your progress.</p>`,
-    button(goalsUrl, "Set your goals")
-  ].join(""));
+  const html = layout(
+    `Set your goals for the week of ${weekStartDate}`,
+    [
+      `<p>Hi ${escapeHtml(recipientName)},</p>`,
+      `<p>A new week has started in ${escapeHtml(groupName)}. Set your weekly goals so the group can follow your progress.</p>`,
+      button(goalsUrl, "Set your goals")
+    ].join("")
+  );
 
   return { html, subject, text };
 }
@@ -105,17 +108,20 @@ export function renderBehindPaceReminderEmail({
     `Log proof-backed progress: ${logUrl}`
   ].join("\n");
 
-  const html = layout("You're behind pace this week", [
-    `<p>Hi ${escapeHtml(recipientName)},</p>`,
-    "<p>You're behind pace on these goals this week:</p>",
-    "<ul>",
-    ...behindGoals.map(
-      (goal) =>
-        `<li>${escapeHtml(goal.title)}: ${escapeHtml(formatProgress(goal.loggedAmount, goal.targetAmount, goal.displayUnit))}</li>`
-    ),
-    "</ul>",
-    button(logUrl, "Log activity")
-  ].join(""));
+  const html = layout(
+    "You're behind pace this week",
+    [
+      `<p>Hi ${escapeHtml(recipientName)},</p>`,
+      "<p>You're behind pace on these goals this week:</p>",
+      "<ul>",
+      ...behindGoals.map(
+        (goal) =>
+          `<li>${escapeHtml(goal.title)}: ${escapeHtml(formatProgress(goal.loggedAmount, goal.targetAmount, goal.displayUnit))}</li>`
+      ),
+      "</ul>",
+      button(logUrl, "Log activity")
+    ].join("")
+  );
 
   return { html, subject, text };
 }

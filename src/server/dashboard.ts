@@ -4,10 +4,7 @@ import {
   getApprovedGroupMembers
 } from "@/server/group-access";
 import { createSupabaseServerClient } from "@/server/supabase";
-import {
-  type WeeklyGoal,
-  getWeeklyGoalsForWeek
-} from "@/server/weekly-goals";
+import { type WeeklyGoal, getWeeklyGoalsForWeek } from "@/server/weekly-goals";
 import { recordAppEvent } from "@/server/instrumentation";
 
 type DashboardActivityGoalRow = {
@@ -74,7 +71,9 @@ export function reduceLastActivityByMember(rows: LastActivityRow[]) {
   }, {});
 }
 
-export function toDashboardActivity(row: DashboardActivityRow): DashboardActivity {
+export function toDashboardActivity(
+  row: DashboardActivityRow
+): DashboardActivity {
   const goal = normalizeJoinedRow(row.weekly_goals);
   const profile = normalizeJoinedRow(row.profiles);
 
