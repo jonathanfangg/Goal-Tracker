@@ -15,8 +15,8 @@ can see everyone's progress at a glance. The app's job is to make follow-through
   links, follows, or public profiles in V1.
 - **Weekly goals** — title, category, metric (hours / count / miles / pages /
   custom unit), target amount, and week. Goals can be created through **Thursday
-  11:59 PM ET** of their week; pre-week goals lock for edits at **Monday 12:00 AM
-  ET**.
+  11:59 PM ET** of their week; goals created before the week starts lock for
+  edits at **Monday 12:00 AM ET** (midnight, the start of the week).
 - **Proof-backed activity logging** — every log requires a photo, an amount, and
   a **start/end time** (duration is derived and shown, e.g. "8:53 PM · 3 hrs 45
   min"). Photos are stored privately and served via signed URLs.
@@ -37,7 +37,8 @@ can see everyone's progress at a glance. The app's job is to make follow-through
   them.
 - **Mobile-first UI.**
 
-Weeks run **Monday → Monday** in **America/New_York**.
+Weeks run **Monday through Sunday** in **America/New_York** (internally the week
+is the half-open span from Monday 00:00 to the following Monday 00:00).
 
 ## Tech stack
 
