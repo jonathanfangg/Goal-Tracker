@@ -1,127 +1,120 @@
 # Accountability App
 
-A private, Strava-style weekly accountability app for a small group of friends.
-Each member sets weekly goals, logs proof-photo-backed activity, and the group
-can see everyone's progress at a glance. The app's job is to make follow-through
-**visible** — it is not a public social network.
+A small web app for keeping a group of friends honest about their weekly goals.
+Think Strava, except instead of just runs it covers whatever you're trying to
+stay consistent with: reading, lifting, LeetCode, running, that sort of thing.
+Everyone sets goals for the week, logs what they actually did with a photo to
+prove it, and the rest of the group can see how it's going.
 
-> Status: V1. Built for one fixed, manually-approved private group of 2–5 users.
+It's meant to stay small. There's one private group, members get approved by
+hand, and nobody outside the group can see anything. No followers, no public
+profiles, none of that.
 
-## What it does
+## What you can do
 
-- **Auth** — email/password sign up, log in, log out (Supabase Auth). New users
-  start unapproved until an admin approves them.
-- **Fixed private group** — only approved members can see group data. No invite
-  links, follows, or public profiles in V1.
-- **Weekly goals** — title, category, metric (hours / count / miles / pages /
-  custom unit), target amount, and week. Goals can be created through **Thursday
-  11:59 PM ET** of their week; goals created before the week starts lock for
-  edits at **Monday 12:00 AM ET** (midnight, the start of the week).
-- **Proof-backed activity logging** — every log requires a photo, an amount, and
-  a **start/end time** (duration is derived and shown, e.g. "8:53 PM · 3 hrs 45
-  min"). Photos are stored privately and served via signed URLs.
-- **Automatic progress & status** — progress percentage plus a status of Not
-  Started / Behind / On Track / Ahead / Completed / Missed, using a
-  pace-vs-elapsed-week calculation.
-- **Group dashboard** — the home screen. Per member: their weekly goals with
-  progress and status, last activity, and a recent-activity panel. Every activity
-  is clickable to open its proof photo and details. (There is no separate Feed
-  tab; proof-backed activity is browsed here.)
-- **Weekly recap** — a read-only "report card" defaulting to last week, with a
-  week picker to browse earlier weeks. Shows each member's completed/missed goals
-  and totals.
-- **Email notifications (Resend)** — weekly goal-setup reminder, midweek
-  behind-pace reminder, and weekly group recap, deduplicated via `email_events`.
-- **Instrumentation & metrics** — core events are recorded to `app_events`;
-  private-beta metrics (activation, completion, retention, etc.) are derived from
-  them.
-- **Mobile-first UI.**
+**Sign up and get approved.** Anyone can create an account, but a new account
+can't see group data until an admin approves it.
 
-Weeks run **Monday through Sunday** in **America/New_York** (internally the week
-is the half-open span from Monday 00:00 to the following Monday 00:00).
+**Set weekly goals.** A goal has a title, a category, a way to measure it (hours,
+a plain count, miles, pages, or your own unit), a target, and the week it belongs
+to. You can add goals for a given week up until Thursday at 11:59 PM Eastern. If
+you set a goal before its week starts, you can keep editing it until the week
+begins (midnight on Monday), and after that it locks.
 
-## Tech stack
+**Log activity toward a goal.** A photo is required every time, which is really
+the whole point. You also enter how much you did and the start and end time, so
+the app can show both when it happened and how long it took, like "8:53 PM, 3 hrs
+45 min". Photos sit in a private storage bucket and are only ever handed out
+through short-lived signed links. You can delete your own logs, but you can't
+edit them after the fact.
 
-- [Next.js](https://nextjs.org/) (App Router) + TypeScript
-- Tailwind CSS
-- [Supabase](https://supabase.com/) — Auth, Postgres (with Row Level Security),
-  and Storage (private proof-photo bucket)
-- [Resend](https://resend.com/) for transactional email (called via REST)
-- [Vitest](https://vitest.dev/) (unit/component) + [Playwright](https://playwright.dev/) (E2E)
-- Deployed on Vercel (cron-driven email jobs via `vercel.json`)
+**See where everyone stands.** The dashboard is the home screen and the main
+thing you'll look at. For each person it lists their goals for the week with a
+progress bar and a status (Not Started, Behind, On Track, Ahead, Completed, or
+Missed), along with a running list of recent activity. Tap any activity to open
+its photo and details. There's no separate feed page; this is where the proof
+lives.
 
-## Project structure
+**Look back with the recap.** The recap opens on last week by default and reads
+like a report card: who finished what, who came up short, and the totals for
+each person. There's a date picker if you want to go further back.
+
+**Get a few emails.** Three of them, on a schedule, through Resend: a reminder to
+set goals at the start of the week, a mid-week nudge if you're falling behind,
+and the recap once the week wraps up. The app keeps track of what it has already
+sent so the same email never goes out twice.
+
+Weeks run Monday through Sunday, in Eastern time.
+
+## Built with
+
+Next.js (App Router) and TypeScript, with Tailwind for styling. Supabase handles
+auth, the Postgres database, and file storage, and Row Level Security does most
+of the work deciding who can see what. Email goes out through Resend. Tests are
+split between Vitest for unit and component coverage and Playwright for the
+end-to-end flows. It deploys on Vercel, which also runs the scheduled email jobs.
+
+## How the code is laid out
 
 ```
 src/
-  app/                 Next.js routes (App Router)
-    (auth)/            login, sign-up
-    (protected)/       dashboard, goals, log-activity, recap (auth-gated)
-    api/jobs/email/    cron-triggered email job endpoint
-  components/          presentational React components
-  lib/                 pure business logic (goals, activity, email, format)
-  server/              server-side data access + server actions
-supabase/migrations/   database schema, RLS policies, helpers (source of truth)
-tests/                 Vitest unit/component tests
-e2e/                   Playwright end-to-end specs
-docs/                  PRD and task plan (local, not committed)
+  app/            routes (Next App Router): auth pages, the protected app, the email job endpoint
+  components/     React components, kept mostly presentational
+  lib/            the pure logic: goal rules, progress math, durations, email templates
+  server/         anything that talks to the database, plus the server actions
+supabase/migrations/   schema, RLS policies, and helpers (the source of truth for the DB)
+tests/            Vitest specs
+e2e/              Playwright specs
 ```
 
-Conventions: pure, testable logic lives in `src/lib`; database access and
-server actions live in `src/server`; UI components stay mostly presentational.
+The rough rule of thumb: logic you can test without a database goes in `lib`,
+database access goes in `server`, and components stay dumb.
 
-## Getting started
+## Running it locally
 
-### Prerequisites
+You'll need Node 20 or newer and a Supabase project. A Resend account is only
+necessary if you actually want to send email.
 
-- Node.js 20+
-- A Supabase project
-- (Optional) a Resend account for email
-
-### 1. Install
+Install dependencies:
 
 ```bash
 npm install
 ```
 
-### 2. Configure environment
+Copy `.env.example` to `.env.local` and fill it in:
 
-Copy `.env.example` to `.env.local` and fill in the values:
-
-| Variable | Required | Purpose |
+| Variable | Needed for | What it is |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | Supabase anon key (browser/server, RLS-bound) |
-| `SUPABASE_SERVICE_ROLE_KEY` | for jobs | Server-only key for email/metrics jobs (bypasses RLS — never expose to the client) |
-| `RESEND_API_KEY` | for email | Resend API key |
-| `EMAIL_FROM` | for email | Verified sender address |
-| `ENABLE_EMAIL_NOTIFICATIONS` | no | `true`/`false` master switch for sending email |
-| `APP_BASE_URL` | for email | Absolute base URL used in email links |
-| `CRON_SECRET` | for jobs | Bearer token required to call the email job endpoint |
+| `NEXT_PUBLIC_SUPABASE_URL` | everything | your Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | everything | the Supabase anon key (used in the browser and on the server, bound by RLS) |
+| `SUPABASE_SERVICE_ROLE_KEY` | the jobs | a server-only key for the email and metrics jobs; it bypasses RLS, so never ship it to the browser |
+| `RESEND_API_KEY` | email | your Resend API key |
+| `EMAIL_FROM` | email | a verified sender address |
+| `ENABLE_EMAIL_NOTIFICATIONS` | optional | set to `true` to actually send mail; anything else makes the jobs no-op |
+| `APP_BASE_URL` | email | the base URL used to build links in emails |
+| `CRON_SECRET` | the jobs | the bearer token the email endpoint checks before doing anything |
 
-`.env.local` is gitignored — never commit real secrets.
+`.env.local` is gitignored, so real secrets stay out of the repo.
 
-### 3. Set up the database
+Next, set up the database by running everything in `supabase/migrations/`
+against your project, either with the Supabase CLI (`supabase db push`) or by
+pasting the SQL into the dashboard. That creates the tables, the security
+policies, the private photo bucket, and one starter group.
 
-Apply the migrations in `supabase/migrations/` to your Supabase project (via the
-Supabase CLI `supabase db push`, or by running the SQL in the dashboard). They
-create the schema, RLS policies, the private `proof-photos` bucket, and seed one
-default group.
-
-Approve a user into the default group (run as the service role, e.g. in the SQL
-editor):
+To let someone into that group, run this as the service role (the SQL editor
+works):
 
 ```sql
-select * from public.approve_user_for_default_group('user@example.com');
+select * from public.approve_user_for_default_group('them@example.com');
 ```
 
-### 4. Run
+Then start the dev server:
 
 ```bash
 npm run dev
 ```
 
-Open http://localhost:3000.
+and open http://localhost:3000.
 
 ## Scripts
 
@@ -129,17 +122,17 @@ Open http://localhost:3000.
 npm run dev         # start the dev server
 npm run lint        # ESLint
 npm run typecheck   # tsc --noEmit
-npm test            # Vitest unit/component tests
-npm run test:e2e    # Playwright E2E (requires browsers + a running app)
+npm test            # Vitest unit and component tests
+npm run test:e2e    # Playwright end-to-end tests (needs browsers and a running app)
 npm run build       # production build
 npm run format      # Prettier check
 ```
 
-Run `lint`, `typecheck`, `test`, and `build` before finishing any change.
+Run lint, typecheck, test, and build before you call a change done.
 
-## Email jobs
+## The email jobs
 
-Email is sent by a single protected endpoint, dispatched by type:
+All three emails are sent by one endpoint, chosen with a `type` query param:
 
 ```
 GET /api/jobs/email?type=weekly_goal_setup_reminder
@@ -147,28 +140,28 @@ GET /api/jobs/email?type=midweek_behind_pace_reminder
 GET /api/jobs/email?type=weekly_group_recap
 ```
 
-Requests must include `Authorization: Bearer <CRON_SECRET>`. Sends are
-deduplicated through the `email_events` table, so re-running a job never sends a
-duplicate. `vercel.json` schedules the three jobs via Vercel Cron (Vercel
-forwards the `CRON_SECRET` automatically); any other scheduler can call the same
-endpoint. When `ENABLE_EMAIL_NOTIFICATIONS` is not `true`, jobs no-op safely.
+Every request has to carry `Authorization: Bearer <CRON_SECRET>` or it gets
+turned away. Sends are recorded in an `email_events` table and checked against it
+first, so re-running a job won't double up. `vercel.json` wires the three jobs to
+Vercel Cron, which forwards the secret for you, but any scheduler that can hit a
+URL will do. If `ENABLE_EMAIL_NOTIFICATIONS` isn't `true`, the jobs run and
+quietly send nothing.
 
-## Security model
+## Keeping data private
 
-- All app data lives behind authentication; only **approved** group members can
-  read group goals, activity, recaps, and proof photos — enforced by Postgres
-  **Row Level Security**, not just the app layer.
-- Proof photos are in a **private** Storage bucket and served only via
-  short-lived **signed URLs**.
-- The service-role key is used only by trusted server jobs and is never bundled
-  into client code.
+Everything sits behind a login. Beyond that, only approved members of the group
+can read its goals, activity, recaps, and photos, and that's enforced in Postgres
+with Row Level Security rather than trusting the app code. Proof photos live in a
+private bucket and are only reachable through signed URLs that expire. The
+service-role key is used by the background jobs and nowhere near the client.
 
-## Out of scope (V1)
+## What it doesn't do
 
-No invite links, follows, public profiles/feeds, comments, DMs, nudges,
-leaderboards, AI coaching, payments, native mobile, or push/SMS. Visibility is
-intentionally limited to one trusted, manually-approved group.
+On purpose, V1 leaves out invite links, followers, public profiles or feeds,
+comments, DMs, nudges, leaderboards, AI, payments, a native app, and push or SMS.
+The whole idea is one trusted group you join by being added, not a network you
+grow.
 
 ## License
 
-Private project — not licensed for redistribution.
+Private project, not licensed for reuse.
