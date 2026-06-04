@@ -2,7 +2,7 @@
 
 A small web app for keeping a group of friends honest about their weekly goals.
 Think Strava, except instead of just runs it covers whatever you're trying to
-stay consistent with: reading, lifting, LeetCode, running, that sort of thing.
+stay consistent with: reading, lifting, running, that sort of thing.
 Everyone sets goals for the week, logs what they actually did with a photo to
 prove it, and the rest of the group can see how it's going.
 
