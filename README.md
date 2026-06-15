@@ -1,4 +1,4 @@
-# Accountability App
+# Goal Tracker with Friends
 
 A small web app for keeping a group of friends honest about their weekly goals.
 Think Strava, except instead of just runs it covers whatever you're trying to
